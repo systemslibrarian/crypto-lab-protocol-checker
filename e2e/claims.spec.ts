@@ -221,10 +221,10 @@ test('the leak is a decryption the attacker was entitled to do — the cipher ne
   const facts = await knowledge(page);
 
   // README "verdict separation": an attack found never recolours the primitive
-  // indicator, which keeps saying the maths held.
-  await expect(cryptoBox(page)).toContainText('Perfect — unbroken');
+  // indicator, which keeps naming the model assumption.
+  await expect(cryptoBox(page)).toContainText('Perfect cryptography assumed');
   await expect(cryptoBox(page)).not.toHaveClass(/indicator--(alarm|ok)/);
-  await expect(cryptoBox(page)).toContainText('No key was recovered');
+  await expect(cryptoBox(page)).toContainText('the workbench does not test a cipher implementation');
 
   // Every derivation is auditable: the goal arrived by DEC, and the two inputs
   // that licence that DEC are both on screen — the attacker's own private key
@@ -472,7 +472,7 @@ test("Lowe's fix retracts the verdict, and the re-run derives why the relay fail
   // The prose must match the arithmetic: under the cap => exhausted, not capped.
   expect(c.explored).toBeLessThan(c.bound);
   await expect(page.locator('#search-status')).toContainText('frontier emptied');
-  await expect(verdictBox(page)).toContainText('space fully exhausted');
+  await expect(verdictBox(page)).toContainText('The frontier emptied');
   // The verdict note and the status line report the same state count.
   await expect(verdictBox(page)).toContainText(`within ${c.explored.toLocaleString('en-US')} states`);
 
@@ -522,7 +522,7 @@ test('naive Diffie-Hellman: the MITM verdict names the key the attacker owns', a
   expect(attackReached).toBe(true);
   await expect(verdictBox(page)).toHaveClass(/indicator--alarm/);
   await expect(verdictBox(page)).toContainText(`the attacker learns ${goal}`);
-  await expect(cryptoBox(page)).toContainText('Perfect — unbroken');
+  await expect(cryptoBox(page)).toContainText('Perfect cryptography assumed');
 
   // The final message is the secret sealed under a session key, and the page
   // shows why the attacker can open it: one of that key's two shares is an
@@ -572,7 +572,7 @@ test('signed Diffie-Hellman: secure, and the obstacle is the signature it cannot
   await expect(verdictBox(page)).toContainText('No attack in bound');
   await expect(page.locator('.trace li')).toHaveCount(0);
   await expect(page.locator('.goal-hit')).toHaveCount(0);
-  await expect(cryptoBox(page)).toContainText('Perfect — unbroken');
+  await expect(cryptoBox(page)).toContainText('Perfect cryptography assumed');
 
   const c = await counters(page);
   expect(c.explored).toBeLessThan(c.bound);

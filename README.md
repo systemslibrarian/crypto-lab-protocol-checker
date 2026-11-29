@@ -23,8 +23,8 @@ The headline result is **Lowe's 1995 attack on Needham-Schroeder Public Key**, r
 
 ## Exhibits
 
-1. **The checker.** Pick a protocol, press Run, and watch the real search either return an attack trace or exhaust the space. The explored-state counter is the true number of reachable states visited; the bound is shown.
-2. **Verdict separation.** Two independent indicators. *Cryptographic primitive: perfect — unbroken* (the maths never breaks in this model) sits beside *Security verdict: ATTACK FOUND / no attack in bound*. A forged-but-accepted outcome reads as **alarm**, never green — colour tracks system integrity, not the raw return value.
+1. **The checker.** Pick a protocol and press Run. The search can find a witness, exhaust the configured model without a witness, or reach its state cap while the frontier still has work. The last outcome is inconclusive.
+2. **Verdict separation.** Perfect cryptography is an assumption of the symbolic model. The separate workbench verdict starts idle and changes only after a run. The library evaluates its presets independently at page load. A witnessed flaw has an alarm indicator; only a completed search without a witness receives the model-scoped checkmark.
 3. **The Lowe attack, discovered live.** Load Needham-Schroeder Public Key, set the goal "can the attacker learn Nb?", and run. The trace comes back:
 
    ```

@@ -2,10 +2,8 @@
  * ui.ts — the interactive lab.
  *
  * The one core interaction: pick a protocol, press Run, and watch the *real*
- * bounded search either return an attack trace or exhaust the space. Toggling
- * the one-field fix re-runs the identical search — the learner causes the
- * transition between "attack found" and "secure in bound" against the genuine
- * engine, never a canned animation.
+ * bounded search return a witness, exhaust the model, or reach its state cap.
+ * Toggling the repair resets the selected workbench until the learner reruns it.
  */
 
 import { runSearch, SearchResult, TraceStep } from './symbolic/search.ts';
@@ -13,6 +11,7 @@ import { protocolById, Protocol } from './symbolic/protocol.ts';
 import { analyse, RULE_TEXT, Fact } from './symbolic/intruder.ts';
 import { explainRepair } from './symbolic/explain.ts';
 import { canon, pretty } from './symbolic/terms.ts';
+import { searchOutcome } from './search-verdict.ts';
 
 const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -305,6 +304,8 @@ function revealAfterSearch(result: SearchResult): void {
 function render(): void {
   const body = document.getElementById('lab-body');
   if (!body) return;
+  const active = document.activeElement;
+  const focusedId = active && body.contains(active) ? active.id : '';
   body.innerHTML = '';
   const entry = currentEntry();
 
@@ -335,7 +336,7 @@ function render(): void {
   if (state.result && state.result.found) body.append(ladderPanel(state.result, proto));
 
   // for a secure verdict on a repaired protocol: the engine-DERIVED reason
-  if (state.result && !state.result.found) {
+  if (searchOutcome(state.result) === 'exhausted') {
     const rp = repairPanel(entry);
     if (rp) body.append(rp);
   }
@@ -344,6 +345,15 @@ function render(): void {
   body.append(searchStatus());
   if (state.result) body.append(workbench());
   body.append(expertDetails());
+
+  if (focusedId === 'fix-toggle') {
+    body.querySelector<HTMLInputElement>('#fix-toggle')?.focus();
+  } else if (focusedId === 'trace-step-back' || focusedId === 'trace-step-forward') {
+    const fallback = focusedId === 'trace-step-back' ? 'trace-step-forward' : 'trace-step-back';
+    const replacement = body.querySelector<HTMLButtonElement>(`#${focusedId}:enabled`)
+      ?? body.querySelector<HTMLButtonElement>(`#${fallback}:enabled`);
+    replacement?.focus();
+  }
 
   refreshLibraryChips();
 }
@@ -388,13 +398,13 @@ function verdictPanel(proto: Protocol): HTMLElement {
   // security verdict, and its colour never turns green-for-safe or red-for-bad.
   const crypto = el('div', { class: 'indicator indicator--crypto' });
   crypto.append(
-    el('span', { class: 'ind-label' }, ['Cryptographic primitive']),
+    el('span', { class: 'ind-label' }, ['Cryptography model']),
     el('div', { class: 'ind-value' }, [
       el('span', { class: 'ind-icon', 'aria-hidden': 'true' }, ['🔒']),
-      el('span', {}, ['Perfect — unbroken']),
+      el('span', {}, ['Perfect cryptography assumed']),
     ]),
     el('p', { class: 'ind-note' }, [
-      'Encryption stayed opaque the entire run. No key was recovered. Whatever the verdict, the maths held.',
+      'The symbolic rules treat encryption as opaque without the corresponding key. This assumption applies before search and the workbench does not test a cipher implementation.',
     ]),
   );
 
@@ -403,22 +413,25 @@ function verdictPanel(proto: Protocol): HTMLElement {
   let cls = 'indicator indicator--idle';
   let icon = '·';
   let text = 'Not run yet';
-  let note = 'Press Run to search this protocol for an attack.';
+  let note = 'This workbench is idle. Press Run to search the selected model. The library evaluates its presets separately when the page loads.';
   if (r) {
-    if (r.found) {
+    const outcome = searchOutcome(r);
+    if (outcome === 'witness') {
       cls = 'indicator indicator--alarm';
       icon = '✗';
       text = 'ATTACK FOUND';
       note = `The attacker reaches the goal: ${proto.goalDesc}. The protocol logic — not the cipher — leaks it.`;
+    } else if (outcome === 'capped') {
+      icon = '!';
+      text = 'Inconclusive — state cap reached';
+      note = `No witness was found in the ${r.statesExplored.toLocaleString()} explored states. Unexplored states remain in this model.`;
     } else {
       cls = 'indicator indicator--ok';
       icon = '✓';
       const entry = currentEntry();
       const hasDerived = entry.fixed && state.fixOn && !!explainRepair(protocolById(entry.base), protocolById(entry.fixed));
       const reason = hasDerived ? 'The engine derives exactly why below. ' : proto.secureReason ? `${proto.secureReason} ` : '';
-      note = `${reason}No attack in this model within ${r.statesExplored.toLocaleString()} states${
-        r.boundHit ? ' (state cap reached)' : ' (space fully exhausted)'
-      } — not a proof of security.`;
+      note = `${reason}The frontier emptied after ${r.statesExplored.toLocaleString()} states without a witness. This result applies to the configured finite model.`;
       text = 'No attack in bound';
     }
   }
@@ -653,7 +666,7 @@ function expertDetails(): HTMLElement {
       'The attacker composes messages with a fixed rule set: it can split pairs and decrypt anything it holds the key for (analysis), and it can pair, encrypt under any public key, sign with a private key it holds, build a DH share or session key, or simply forward a term it already has (synthesis). Forwarding is the subtle one — it lets the attacker relay an opaque ciphertext it cannot read, which is exactly how Lowe’s attack passes B’s reply through A.',
     ]),
     el('p', {}, [
-      'The search is breadth-first over that transition relation, deduplicating on the full state, until it reaches a state where the attacker can synthesise the goal — or the frontier empties. Because it is breadth-first, the trace it returns is a shortest attack. Everything is in ',
+      'The breadth-first search deduplicates full states. It stops when it finds a witness, exhausts the modeled frontier, or reaches the state cap with work remaining. A capped result is inconclusive. A witness gives a shortest trace in this transition model. Everything is in ',
       el('span', { class: 'mono' }, ['src/symbolic/']),
       ' and covered by unit tests and the four known-answer attack reproductions.',
     ]),
@@ -673,7 +686,9 @@ function tracePanel(r: SearchResult): HTMLElement {
   if (!r.found) {
     panel.append(
       el('p', {}, [
-        'The search terminated without reaching a state where the attacker learns the goal. There is nothing to replay.',
+        r.boundHit
+          ? 'The search reached its cap before it could finish. There is no witness from the explored prefix to replay.'
+          : 'The modeled frontier was exhausted with no witness. There is nothing to replay.',
       ]),
     );
     return panel;
@@ -832,7 +847,7 @@ function libraryCard(): HTMLElement {
     el('p', { class: 'kicker' }, ['Protocol library']),
     el('h2', {}, ['Each protocol, its goal, its verdict']),
     el('p', {}, [
-      'The verdicts below come from running the same search you drive above. Select any runnable entry in the checker to replay it message by message.',
+      'The library evaluates these presets when the page loads. The workbench runs separately after you press Run.',
     ]),
   );
   const grid = el('div', { class: 'library', id: 'library-grid' });
@@ -866,9 +881,11 @@ function buildLibraryChips(grid: HTMLElement): void {
       card.append(el('a', { href: c.link, class: 'verdict-chip link' }, ['↗ see Kerberos lab']));
     } else {
       const r = runSearch(protocolById(c.protoId!));
-      const chip = el('span', { class: `verdict-chip ${r.found ? 'attack' : 'secure'}` }, [
-        r.found ? '✗ attack found' : '✓ no attack in bound',
-      ]);
+      const outcome = searchOutcome(r);
+      const style = outcome === 'witness' ? 'attack' : outcome === 'exhausted' ? 'secure' : '';
+      const label = outcome === 'witness' ? '✗ attack found'
+        : outcome === 'exhausted' ? '✓ no attack in bound' : 'Inconclusive — state cap reached';
+      const chip = el('span', { class: `verdict-chip ${style}` }, [label]);
       card.append(chip);
     }
     card.append(el('p', {}, [c.blurb]));
@@ -898,7 +915,7 @@ function scopeCard(): HTMLElement {
       ]),
       el('li', {}, [
         el('strong', {}, ['Bounded, and the bound is shown. ']),
-        'The search explores a finite number of sessions and states. “No attack found” is always relative to that bound.',
+        'The search uses a finite session model. Exhausting that model without a witness supports a model-scoped result. Reaching the state cap before exhaustion leaves the result inconclusive.',
       ]),
       el('li', {}, [
         el('strong', {}, ['One equation only. ']),

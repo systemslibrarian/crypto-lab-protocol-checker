@@ -13,9 +13,9 @@
  *
  * We breadth-first search from the initial state until a state is reached in
  * which the attacker can synthesise the goal term — then reconstruct the trace.
- * If the frontier empties (or the state cap is hit) with no such state, the
- * verdict is "no attack in this bound". The bound is real and is displayed:
- * "no attack found" is a statement about this model and this scenario, never an
+ * An empty frontier without a witness supports a negative result for this
+ * configured model. If the cap is hit with a nonempty frontier, the result is
+ * inconclusive. Neither result extends beyond the configured model:
  * unconditional proof.
  */
 
