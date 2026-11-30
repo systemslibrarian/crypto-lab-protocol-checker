@@ -474,7 +474,7 @@ test("Lowe's fix retracts the verdict, and the re-run derives why the relay fail
   await expect(page.locator('#search-status')).toContainText('frontier emptied');
   await expect(verdictBox(page)).toContainText('The frontier emptied');
   // The verdict note and the status line report the same state count.
-  await expect(verdictBox(page)).toContainText(`within ${c.explored.toLocaleString('en-US')} states`);
+  await expect(verdictBox(page)).toContainText(`after ${c.explored.toLocaleString('en-US')} states`);
 
   // The reason is derived, and it names the field the fix added: the initiator
   // checks message 2 against its actual peer (the attacker it dialled), while
