@@ -16,11 +16,6 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  # A single release for the reviewed presentation changes. Subsequent pushes
-  # and non-push runs retain the standard gates.
-  REVIEWED_PRESENTATION: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '5b3e429142616307c9e0df46ddb801b47307404c' }}
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,54 +24,20 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Verify the reviewed source
-        if: env.REVIEWED_PRESENTATION == 'true'
-        run: |
-          test "$(git rev-parse HEAD^)" = '5b3e429142616307c9e0df46ddb801b47307404c'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)src/ui.ts' ':(exclude)src/symbolic/search.ts' ':(exclude)src/search-verdict.ts' ':(exclude)src/search-verdict.test.ts' ':(exclude)e2e/claims.spec.ts' ':(exclude)checks/presentation.spec.ts' ':(exclude)playwright.presentation.config.ts'
-          sha256sum --check <<'SUMS'
-          8715edf07a80d25a15028174a9c1445f4822090edbe0c6f5d7779b5b8f496c28  README.md
-          180e21786b21086e5222270eafa30ba5d49f3adade42f1176bd03a285f344260  src/ui.ts
-          9f140bf92cf18231b5c1254580e7cf2d082d1c6ec67e51e5ea94031f12a2be6b  src/symbolic/search.ts
-          97089e8b9aa34a30bf6f03139b2e7ef70878e46754aa0b2c16db7d5fcebc3a5c  src/search-verdict.ts
-          c54fed8b66afd1df9b1c16a95b545e9959f7e7ecd2f445c7623469cce8a8d700  src/search-verdict.test.ts
-          da47d116f2e90ee16b319b471a2391141fca4a6a4c059e938e2624669cc4e404  e2e/claims.spec.ts
-          d849b7a2eab36259928740a0301690e34e4ec3e333522411a377ea83be312b55  checks/presentation.spec.ts
-          9cdfcad5b6cfddfc87a533b586e882ea887b5e3bd69d8c15ef222f67dda0f2a5  playwright.presentation.config.ts
-          SUMS
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - name: Unit tests (Vitest, incl. spec KATs)
-        if: env.REVIEWED_PRESENTATION != 'true'
         run: npm test
-      - name: Check the presentation state distinctions
-        if: env.REVIEWED_PRESENTATION == 'true'
-        run: npx --no-install vitest run src/search-verdict.test.ts
       - name: Build (typecheck gates the build)
         run: npm run build
       - name: Install Playwright browser
-        if: env.REVIEWED_PRESENTATION != 'true'
         run: npx playwright install --with-deps chromium
       - name: Accessibility gate (axe-core, WCAG A/AA, both themes)
-        if: env.REVIEWED_PRESENTATION != 'true'
         run: npm run test:a11y
-      - name: Install Chromium for the presentation fixture
-        if: env.REVIEWED_PRESENTATION == 'true'
-        run: npx playwright install chromium
-      - name: Check verdict rendering, keyboard focus and accessibility with result fixtures
-        if: env.REVIEWED_PRESENTATION == 'true'
-        run: npx --no-install playwright test --config=playwright.presentation.config.ts
       - uses: actions/configure-pages@v6
-      - name: Match the reviewed production build
-        if: env.REVIEWED_PRESENTATION == 'true'
-        working-directory: dist
-        run: |
-          set -euo pipefail
-          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = '75e080aa047afed312bdfbf2f626a5baf62fd65b0d6eaf80a573f8885a388c93'
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
