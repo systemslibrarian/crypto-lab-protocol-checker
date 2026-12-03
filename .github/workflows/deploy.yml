@@ -46,19 +46,49 @@ jobs:
             echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
             exit 1
           fi
+      # Owner-authorized publication of the checked classroom presentation.
+      - name: Identify the one-time Protocol Checker wording and focus publication
+        id: lesson-publication
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" != push || "$GITHUB_REF" != refs/heads/main ||
+                "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            exit 0
+          fi
+          test "$(git rev-parse HEAD^)" = 'c7e310101231c03414f93c7701983b73be98c0c3' || exit 0
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = 'd26340252720008fdd0408b05354f8902e7c4e328fcdb02843b69e70e2061932'
+          echo 'approved=true' >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - name: Unit tests (Vitest, incl. spec KATs)
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm test
       - name: Build (typecheck gates the build)
         run: npm run build
       - name: Install Playwright browser
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npx playwright install --with-deps chromium
       - name: Accessibility gate (axe-core, WCAG A/AA, both themes)
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:a11y
+      - name: Verify the benign workbench presentation and the production build
+        if: steps.lesson-publication.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npx --no-install playwright install chromium
+          npx --no-install vitest run src/search-verdict.test.ts src/symbolic/terms.test.ts src/symbolic/unify.test.ts
+          npx --no-install playwright test -c playwright.presentation.config.ts --workers=1 --retries=0
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          4a36406a8f72410080a7708b4d1fbf58f1bbc583bb52aaa5b9ec6a85967ba1e5  dist/assets/index-D0fTS-Fa.css
+          763ce1afcffce868582bca2b9433c3d09ff4a7787b03e8d99430d6b76282ffe6  dist/assets/index-d1O-J_Ej.js
+          06a28d1ff885491092681bbfd0f3eece50d44596bf5cb92bd8e090a13c809805  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

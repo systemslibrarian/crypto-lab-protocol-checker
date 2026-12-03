@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('idle and capped evidence stay distinct from a completed verdict', async ({ page }) => {
+async function openWithCappedResult(page: Page) {
   // Use the production UI modules with a result-only fixture. There is no
   // search engine in this browser case and no protocol trace is generated.
   await page.route('**/src/symbolic/search.ts*', route => route.fulfill({
@@ -21,6 +21,10 @@ test('idle and capped evidence stay distinct from a completed verdict', async ({
       </script></html>`,
   }));
   await page.goto('.');
+}
+
+test('idle and capped evidence stay distinct from a completed verdict', async ({ page }) => {
+  await openWithCappedResult(page);
   const verdict = page.locator('#lab-body .indicator--idle');
   await expect(verdict).toContainText('Not run yet');
   await expect(page.locator('.indicator--crypto')).toContainText('Perfect cryptography assumed');
@@ -38,5 +42,29 @@ test('idle and capped evidence stay distinct from a completed verdict', async ({
     .include('#lab-body .verdicts')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
+  expect(violations).toEqual([]);
+});
+
+test('the scope statement and open explanation survive an ordinary verdict reveal', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
+  await openWithCappedResult(page);
+
+  const explanation = page.locator('#lab-body .expert');
+  const summary = explanation.locator('summary');
+  await summary.press('Enter');
+  await expect(explanation).toHaveAttribute('open', '');
+
+  await page.locator('#run-btn').press('Enter');
+  await summary.focus();
+  await page.clock.fastForward(1000);
+  await expect(explanation).toHaveAttribute('open', '');
+  await expect(summary).toBeFocused();
+
+  await expect(page.locator('.honesty')).toContainText('Diffie–Hellman equality');
+  await expect(page.getByText('Peer authentication is a separate property', { exact: false })).toBeVisible();
+
+  const { violations } = await new AxeBuilder({ page }).include('.honesty').include('.expert')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
 });

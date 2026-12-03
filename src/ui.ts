@@ -173,7 +173,7 @@ function honestyPanel(): HTMLElement {
   panel.append(
     el('h2', {}, ['This checker assumes perfect cryptography']),
     el('p', {}, [
-      'Encryption is an opaque black box: no key recovery, no algebraic properties, no side channels, no timing, no implementation bugs. So “no attack found” means only “no attack in this model, within this bound.” Every attack in the fleet below is one this tool structurally cannot see — the tool’s blind spot is the rest of the site.',
+      'The model treats encryption as opaque without the corresponding key. It includes the Diffie–Hellman equality for two parties computing the same shared key. It leaves out timing, side channels, and implementation bugs. An exhausted search supports a conclusion only for the selected goal and modeled scenario.',
     ]),
   );
   const list = el('ul', { class: 'blindspots' });
@@ -198,7 +198,7 @@ function introCard(): HTMLElement {
       'Model the attacker as someone who controls every wire: they intercept every message, and they can send any message they can assemble from what they have seen. They cannot break cryptography — they cannot guess a nonce or open a ciphertext addressed to someone else — but they can forward, split apart, and re-encrypt.',
     ]),
     el('p', {}, [
-      'A protocol is “secure” only if, across every interleaving of sessions and every message the attacker can compose, no secret ever reaches them. That is far too many cases to check by hand. So we let a machine enumerate them. Below, the search is real — it finds the attack by exploring states, and every fact it learns is justified by a named rule you can audit.',
+      'This workbench checks a secrecy goal: can the attacker learn the selected term? Peer authentication is a separate property that requires its own goal. The checker explores reachable states under the chosen scenario and explains every deduction with a named rule.',
     ]),
   );
   return card;
@@ -218,6 +218,7 @@ function labCard(): HTMLElement {
   select.value = state.entryKey;
   select.addEventListener('change', () => {
     state.entryKey = (select as HTMLSelectElement).value;
+    document.querySelector<HTMLDetailsElement>('#lab-body .expert')?.removeAttribute('open');
     state.fixOn = false;
     state.result = null;
     state.step = -1;
@@ -231,7 +232,10 @@ function labCard(): HTMLElement {
   card.append(controls);
 
   // dynamic body (schema, fix toggle, verdicts, workbench) rendered by render()
-  card.append(el('div', { id: 'lab-body' }));
+  card.append(el('div', { id: 'lab-body' }, [
+    el('div', { id: 'lab-state' }),
+    expertDetails(),
+  ]));
   return card;
 }
 
@@ -302,8 +306,9 @@ function revealAfterSearch(result: SearchResult): void {
 // ---- render ---------------------------------------------------------------
 
 function render(): void {
-  const body = document.getElementById('lab-body');
-  if (!body) return;
+  const body = document.getElementById('lab-state');
+  const explanation = document.querySelector<HTMLDetailsElement>('#lab-body .expert');
+  if (!body || !explanation) return;
   const active = document.activeElement;
   const focusedId = active && body.contains(active) ? active.id : '';
   body.innerHTML = '';
@@ -314,6 +319,7 @@ function render(): void {
   if (select) select.value = state.entryKey;
   const runBtn = document.getElementById('run-btn') as HTMLButtonElement | null;
   if (runBtn) runBtn.disabled = !!entry.link;
+  explanation.hidden = !!entry.link;
 
   if (entry.link) {
     body.append(linkOnlyBody(entry));
@@ -344,7 +350,6 @@ function render(): void {
   // search status + workbench (only meaningful after a run)
   body.append(searchStatus());
   if (state.result) body.append(workbench());
-  body.append(expertDetails());
 
   if (focusedId === 'fix-toggle') {
     body.querySelector<HTMLInputElement>('#fix-toggle')?.focus();
@@ -377,6 +382,7 @@ function fixToggle(entry: LibEntry): HTMLElement {
   cb.checked = state.fixOn;
   cb.addEventListener('change', () => {
     state.fixOn = cb.checked;
+    document.querySelector<HTMLDetailsElement>('#lab-body .expert')?.removeAttribute('open');
     state.result = null;
     state.step = -1;
     render();

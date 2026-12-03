@@ -10,7 +10,10 @@ A protocol you believe is correct, handed to a symbolic model checker that retur
 
 The **Dolev-Yao model** (1983) treats every message as a *term* — a tree of names, nonces, keys, pairs, and encryptions — and cryptography as *perfect*: an encryption `{m}_k` is an opaque box that opens only with the matching key. The attacker owns the network. It intercepts every message and can send anything it can assemble from what it has seen (forward, split apart, re-encrypt with keys it holds) — but it cannot guess a nonce or open a ciphertext addressed to someone else.
 
-Under that model, a protocol is secure only if — across every interleaving of sessions and every message the attacker can compose — no secret ever reaches it. That is a reachability question over an unbounded state space, so we bound it and let a machine enumerate. This lab hand-rolls the whole engine so every part is inspectable:
+The lab asks whether the attacker can derive a particular secret term. Peer authentication is a
+separate property and needs its own goal. Secrecy is a reachability question. The workbench sets
+the role instances and search limit, then explores the reachable states under those assumptions.
+Each part of the engine is inspectable:
 
 - **`src/symbolic/terms.ts`** — the term algebra and the one modelled equation (`g^ab = g^ba`).
 - **`src/symbolic/unify.ts`** — first-order unification with occurs-check (how a role matches an incoming message).
