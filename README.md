@@ -2,7 +2,7 @@
 
 **Dolev-Yao symbolic analysis · automated attack discovery**
 
-A protocol you believe is correct, handed to a symbolic model checker that returns the exact message sequence that breaks it — found by searching, not by being told.
+Choose a protocol preset and check its secrecy goal. The checker can find a trace that reaches the goal, exhaust the configured model, or stop at the state cap with cases still unexplored.
 
 > Not production crypto — a teaching demo. The symbolic engine and the attacks it finds are real, but the model is a deliberate abstraction. See **What Can Go Wrong** for exactly what it does and does not prove.
 
@@ -28,7 +28,7 @@ The headline result is **Lowe's 1995 attack on Needham-Schroeder Public Key**, r
 
 1. **The checker.** Pick a protocol and press Run. The search can find a witness, exhaust the configured model without a witness, or reach its state cap while the frontier still has work. The last outcome is inconclusive.
 2. **Verdict separation.** Perfect cryptography is an assumption of the symbolic model. The separate workbench verdict starts idle and changes only after a run. The library evaluates its presets independently at page load. A witnessed flaw has an alarm indicator; only a completed search without a witness receives the model-scoped checkmark.
-3. **The Lowe attack, discovered live.** Load Needham-Schroeder Public Key, set the goal "can the attacker learn Nb?", and run. The trace comes back:
+3. **The Lowe attack, discovered live.** Load Needham-Schroeder Public Key, read its displayed secrecy goal, and run. The trace comes back:
 
    ```
    A → M : {Na, A}_pkM     A honestly starts a session with M
@@ -67,7 +67,7 @@ The model is an abstraction, and its limits are the point of the lab:
 
 ## Real-World Usage
 
-The Dolev-Yao model underpins the industrial protocol verifiers **ProVerif** and **Tamarin**, which have been used to analyse TLS 1.3, Signal, WireGuard, EMV, and 5G-AKA — repeatedly finding real flaws before deployment. Lowe's 1995 discovery, using the FDR model checker, is the founding example this lab reproduces. This demo is a miniature, hand-rolled engine in that lineage, built for transparency rather than scale.
+The Dolev-Yao model underpins the industrial protocol verifiers **ProVerif** and **Tamarin**, which have been used to analyse TLS 1.3, Signal, WireGuard, EMV, and 5G-AKA — repeatedly finding real flaws before deployment. Lowe [reported the flaw in 1995](https://doi.org/10.1016/0020-0190(95)00144-2) and [published his FDR analysis in 1996](https://doi.org/10.1007/3-540-61042-1_43). This lab illustrates the example with its own bounded search engine. This demo is a miniature, hand-rolled engine in that lineage, built for transparency rather than scale.
 
 ## How to Run Locally
 

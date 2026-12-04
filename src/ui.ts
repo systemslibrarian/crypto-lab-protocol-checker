@@ -155,13 +155,13 @@ function hero(): HTMLElement {
     el('h1', { class: 'cl-hero-title' }, ['Protocol Checker']),
     el('p', { class: 'cl-hero-sub' }, ['Dolev-Yao symbolic analysis · automated attack discovery']),
     el('p', { class: 'cl-hero-desc' }, [
-      'Hand a protocol you believe is correct to a symbolic model checker and watch it return the exact message sequence that breaks it — by searching, not by being told.',
+      'Choose a protocol preset and check its secrecy goal. The checker can find a trace that reaches the goal, exhaust the configured model, or stop at the state cap with cases still unexplored.',
     ]),
   ]);
   const why = el('aside', { class: 'cl-hero-why', 'aria-label': 'Why it matters' }, [
     el('span', { class: 'cl-hero-why-label' }, ['WHY IT MATTERS']),
     el('p', { class: 'cl-hero-why-text' }, [
-      'You can only test a protocol against the attacks you thought of. Symbolic analysis searches the ones you did not — which is how Lowe found the Needham-Schroeder flaw in 1995, seventeen years after everyone had read it.',
+      'Lowe published the flaw in Needham–Schroeder in 1995. His 1996 follow-up used FDR to analyze the protocol and its repair.',
     ]),
   ]);
   header.append(main, why);

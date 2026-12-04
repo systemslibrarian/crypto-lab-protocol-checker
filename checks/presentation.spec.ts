@@ -25,6 +25,9 @@ async function openWithCappedResult(page: Page) {
 
 test('idle and capped evidence stay distinct from a completed verdict', async ({ page }) => {
   await openWithCappedResult(page);
+  await expect(page.locator('.cl-hero-desc')).toContainText('stop at the state cap with cases still unexplored');
+  await expect(page.locator('.cl-hero-why-text')).toContainText('published the flaw in Needham–Schroeder in 1995');
+  await expect(page.locator('.cl-hero-why-text')).toContainText('1996 follow-up used FDR');
   const verdict = page.locator('#lab-body .indicator--idle');
   await expect(verdict).toContainText('Not run yet');
   await expect(page.locator('.indicator--crypto')).toContainText('Perfect cryptography assumed');
