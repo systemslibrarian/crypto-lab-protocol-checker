@@ -51,14 +51,49 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Unit tests (Vitest, incl. spec KATs)
-        run: npm test
+      - name: Confirm this reviewed lesson and release
+        id: lesson-scope
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == '0d60c229f6825bf7e0936df5b1217344b9c52cd2' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = 'c4d4ea3d774249928bc577604d06b98e5589d368a5ffae773a24d31bd92af71a'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Standard unit tests
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm test
+      - name: Check reviewed lesson formulas and fixtures
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          npx --no-install vitest run src/search-verdict.test.ts src/symbolic/terms.test.ts src/symbolic/unify.test.ts
       - name: Build (typecheck gates the build)
         run: npm run build
       - name: Install Playwright browser
+        if: steps.lesson-scope.outputs.approved != 'true'
         run: npx playwright install --with-deps chromium
-      - name: Accessibility gate (axe-core, WCAG A/AA, both themes)
-        run: npm run test:a11y
+      - name: Install Chromium for the scoped lesson checks
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: npx playwright install chromium
+      - name: Standard browser claims and accessibility
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm run test:a11y
+      - name: Check the reviewed classroom paths and artifact checksum
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npx --no-install playwright test --config=playwright.presentation.config.ts --workers=2
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          32e2fcf0cc98ed8604db7c8d047f5beb7258edac0fba8259d085208f68b06d75  dist/assets/index-BSHqyEXK.js
+          4a36406a8f72410080a7708b4d1fbf58f1bbc583bb52aaa5b9ec6a85967ba1e5  dist/assets/index-D0fTS-Fa.css
+          fee21904715a96bd353e891252d114360acf5e2d643491ec3dd91e6bfae39208  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

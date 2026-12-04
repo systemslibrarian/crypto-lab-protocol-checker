@@ -30,6 +30,7 @@ test('idle and capped evidence stay distinct from a completed verdict', async ({
   await expect(page.locator('.cl-hero-why-text')).toContainText('1996 follow-up used FDR');
   const verdict = page.locator('#lab-body .indicator--idle');
   await expect(verdict).toContainText('Not run yet');
+  await expect(verdict).toContainText('Secrecy result');
   await expect(page.locator('.indicator--crypto')).toContainText('Perfect cryptography assumed');
   await expect(page.locator('.lib-card .verdict-chip.secure')).toHaveCount(0);
   await expect(page.getByText('Inconclusive — state cap reached', { exact: true })).toHaveCount(4);
@@ -46,6 +47,25 @@ test('idle and capped evidence stay distinct from a completed verdict', async ({
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
   expect(violations).toEqual([]);
+});
+
+test('changing a preset or repair cancels an abandoned animation before it redraws idle evidence', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
+  await openWithCappedResult(page);
+
+  const status = page.locator('#search-status');
+  const toggle = page.locator('#fix-toggle');
+  const select = page.locator('#proto-select');
+  for (const retire of [() => toggle.press('Space'), () => select.selectOption('dh')]) {
+    await page.locator('#run-btn').press('Enter');
+    await retire();
+    await expect(status).toContainText('Idle.');
+    const element = await status.elementHandle();
+    await page.clock.fastForward(1000);
+    expect(await element!.evaluate(node => node.isConnected)).toBe(true);
+    await expect(page.locator('#lab-body .indicator--idle')).toContainText('Not run yet');
+  }
 });
 
 test('the scope statement and open explanation survive an ordinary verdict reveal', async ({ page }) => {

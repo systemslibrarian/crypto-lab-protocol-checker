@@ -220,8 +220,7 @@ function labCard(): HTMLElement {
     state.entryKey = (select as HTMLSelectElement).value;
     document.querySelector<HTMLDetailsElement>('#lab-body .expert')?.removeAttribute('open');
     state.fixOn = false;
-    state.result = null;
-    state.step = -1;
+    retireRun();
     render();
   });
 
@@ -258,6 +257,12 @@ function scenarioAndGoal(proto: Protocol): HTMLElement {
 // ---- the run --------------------------------------------------------------
 
 let animHandle = 0;
+
+function retireRun(): void {
+  window.clearInterval(animHandle);
+  state.result = null;
+  state.step = -1;
+}
 
 function runCurrent(): void {
   const entry = currentEntry();
@@ -383,8 +388,7 @@ function fixToggle(entry: LibEntry): HTMLElement {
   cb.addEventListener('change', () => {
     state.fixOn = cb.checked;
     document.querySelector<HTMLDetailsElement>('#lab-body .expert')?.removeAttribute('open');
-    state.result = null;
-    state.step = -1;
+    retireRun();
     render();
   });
   const label = el('label', { for: 'fix-toggle' }, [
@@ -443,7 +447,7 @@ function verdictPanel(proto: Protocol): HTMLElement {
   }
   const verdict = el('div', { class: cls });
   verdict.append(
-    el('span', { class: 'ind-label' }, ['Security verdict']),
+    el('span', { class: 'ind-label' }, ['Secrecy result']),
     el('div', { class: 'ind-value' }, [
       el('span', { class: 'ind-icon', 'aria-hidden': 'true' }, [icon]),
       el('span', {}, [text]),
@@ -464,7 +468,7 @@ function searchStatus(): HTMLElement {
     'aria-live': 'polite',
   });
   if (!r) {
-    box.append('Idle. The search explores interleaved sessions and every message the attacker can compose.');
+    box.append('Idle. The search explores interleavings of the configured sessions and candidate messages within the model.');
     return box;
   }
   box.append(
