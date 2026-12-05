@@ -42,8 +42,8 @@ The headline result is **Lowe's 1995 attack on Needham-Schroeder Public Key**, r
 5. **The fix, in one edit.** Tick *"Message 2 includes the responder's identity B"* — Lowe's 1995 repair — and re-run the identical search. No trace found; the verdict explains *why* the relay now fails. One field closes a seventeen-year-old flaw.
 6. **The attacker-knowledge panel.** Step through the trace and watch the attacker's known-term set grow. Every term names the rule that derived it (`intercept`, `DEC`, `SPLIT`, …), and the leaked goal is flagged — so nothing here is magic; every deduction is auditable.
 7. **Visible search work.** The status line reports the real numbers: reachable states explored, candidate attacker injections weighed, and interleaving depth — evidence the attack was *enumerated*, not scripted. An expandable note lays out the state, the transition relation, and the deduction rules for the curious.
-8. **The protocol library.** Needham-Schroeder PK (attack), Needham-Schroeder-Lowe (secure in bound), Naive Diffie-Hellman (MITM found), Signed Diffie-Hellman (secrecy goal in the bounded model), and a toy Kerberos entry that links to the sibling **crypto-lab-kerberos** lab rather than rebuilding it.
-9. **The honesty panel.** Up top, not buried: this checker assumes perfect cryptography, so "no attack found" means only "no attack in this model, within this bound." It links the side-channel and implementation labs whose attacks it structurally cannot see.
+8. **The protocol library.** Needham-Schroeder PK (attack), Needham-Schroeder-Lowe (configured secrecy search exhausted without a witness), Naive Diffie-Hellman (MITM found), Signed Diffie-Hellman (secrecy goal in the bounded model), and a toy Kerberos entry that links to the sibling **crypto-lab-kerberos** lab rather than rebuilding it.
+9. **The honesty panel.** The checker assumes perfect cryptography. An exhausted frontier supports a result for the chosen secrecy goal and finite session model. A nonempty frontier at the state cap leaves that goal inconclusive. It links the side-channel and implementation labs whose attacks it structurally cannot see.
 
 ## When to Use It
 
@@ -62,13 +62,13 @@ Run the Needham-Schroeder search, read the attack trace, step the knowledge pane
 The model is an abstraction, and its limits are the point of the lab:
 
 - **Perfect cryptography.** Encryption is opaque — no key recovery, no algebraic leakage, no side channels, no timing, no implementation bugs. Every attack in [timing-oracle](https://systemslibrarian.github.io/crypto-lab-timing-oracle/), [power-trace](https://systemslibrarian.github.io/crypto-lab-power-trace/), [kem-trap](https://systemslibrarian.github.io/crypto-lab-kem-trap/), and [padding-oracle](https://systemslibrarian.github.io/crypto-lab-padding-oracle/) is invisible to this checker.
-- **Bounded search.** A finite number of sessions and states is explored; the bound is displayed. "No attack found" is always relative to it.
+- **Bounded search.** The preset fixes a finite session model, and a separate state cap limits its exploration. Check whether the frontier emptied before interpreting the absence of a witness.
 - **One equation only.** The single algebraic property modelled is `g^ab = g^ba` (a canonical unordered DH key). No XOR, no partial-DH unification, no broader equational theory.
 - **Not provable security.** Symbolic analysis and computational (game-hopping) proofs are different disciplines; neither subsumes the other. CryptoVerif is the tool on the computational branch.
 
 ## Real-World Usage
 
-The Dolev-Yao model underpins the industrial protocol verifiers **ProVerif** and **Tamarin**, which have been used to analyse TLS 1.3, Signal, WireGuard, EMV, and 5G-AKA — repeatedly finding real flaws before deployment. Lowe [reported the flaw in 1995](https://doi.org/10.1016/0020-0190(95)00144-2) and [published his FDR analysis in 1996](https://doi.org/10.1007/3-540-61042-1_43). This lab illustrates the example with its own bounded search engine. This demo is a miniature, hand-rolled engine in that lineage, built for transparency rather than scale.
+Symbolic verifiers such as **ProVerif** and **Tamarin** reason about specified goals under formal protocol and adversary models. The [Tamarin manual, Chapter 1](https://tamarin-prover.com/manual/master/book/001_introduction.html), lists TLS as an application and distinguishes unbounded symbolic proof search from finding a counterexample. The search can also fail to terminate. Lowe [reported the flaw in 1995](https://doi.org/10.1016/0020-0190(95)00144-2) and [published his FDR analysis in 1996](https://doi.org/10.1007/3-540-61042-1_43). This lab illustrates the example with its own bounded search engine. This demo is a miniature, hand-rolled engine in that lineage, built for transparency rather than scale.
 
 ## How to Run Locally
 
