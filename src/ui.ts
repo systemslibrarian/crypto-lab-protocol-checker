@@ -50,7 +50,7 @@ const LIBRARY: LibEntry[] = [
     fixed: 'dh-signed',
     fix: {
       title: 'Sign each Diffie-Hellman share',
-      sub: 'Bind every public share to its sender with a signature the attacker cannot forge.',
+      sub: 'Check each share with the expected signer’s public key in this model.',
     },
     blurb:
       'You broke this by hand in the diffie-hellman-mitm lab. Here a machine finds the man in the middle by searching.',
@@ -328,6 +328,12 @@ function render(): void {
   body.append(schemaList(proto.id));
   body.append(scenarioAndGoal(proto));
   if (entry.fix && entry.fixed) body.append(fixToggle(entry));
+  if (proto.id === 'dh-signed') {
+    body.append(el('p', { id: 'signed-scope' }, [
+      'This preset checks secrecy under the model’s signature rules. It does not check a peer-authentication goal or verify a complete authenticated key exchange. The signatures cover individual shares in this toy exchange.',
+    ]));
+  }
+
 
   // verdicts (two independent indicators) — always present, idle before a run
   const result = state.revealing ? null : state.result;
@@ -433,7 +439,7 @@ function verdictPanel(proto: Protocol, r: SearchResult | null): HTMLElement {
       icon = '✓';
       const entry = currentEntry();
       const hasDerived = entry.fixed && state.fixOn && !!explainRepair(protocolById(entry.base), protocolById(entry.fixed));
-      const reason = hasDerived ? 'The engine derives exactly why below. ' : proto.secureReason ? `${proto.secureReason} ` : '';
+      const reason = hasDerived ? 'The repair illustration explains the selected check below. ' : proto.secureReason ? `${proto.secureReason} ` : '';
       note = `${reason}The frontier emptied after ${r.statesExplored.toLocaleString()} states without a witness. This result applies to the configured finite model.`;
       text = 'No attack in bound';
     }
@@ -610,10 +616,10 @@ function repairPanel(entry: LibEntry): HTMLElement | null {
 
   const panel = el('section', { class: 'card repair-card' });
   panel.append(
-    el('p', { class: 'kicker' }, ['Why the repair holds — derived, not asserted']),
+    el('p', { class: 'kicker' }, ['How the modeled repair changes the receive check']),
     el('h3', {}, ['The engine shows its work']),
     el('p', {}, [
-      'The secure verdict is not editorial. The same primitives that find attacks (unification, the attacker’s synthesis rules) locate the exact point the relay breaks:',
+      'The completed search reports on the selected secrecy goal. This derivation examines one receive check using the model’s matching and message rules:',
     ]),
   );
 
@@ -877,7 +883,7 @@ const CHIPS: ChipDef[] = [
   { title: 'Needham-Schroeder Public Key', spec: 'NSPK · 1978', protoId: 'ns-pk', blurb: 'Goal: attacker learns Nb while B believes it is talking to honest A. The headline.' },
   { title: 'Needham-Schroeder-Lowe', spec: 'Lowe fix · 1995', protoId: 'ns-lowe', blurb: 'The same search, one extra identity field in message 2.' },
   { title: 'Naive Diffie-Hellman', spec: 'unauthenticated', protoId: 'dh-naive', blurb: 'Goal: attacker learns the secret sent under the "shared" key.' },
-  { title: 'Signed Diffie-Hellman', spec: 'authenticated', protoId: 'dh-signed', blurb: 'Shares are signed; a substituted share fails verification.' },
+  { title: 'Signed Diffie-Hellman', spec: 'signed shares · secrecy goal', protoId: 'dh-signed', blurb: 'The preset checks whether the modeled peer’s signature rule keeps the selected term secret.' },
   { title: 'Kerberos (toy)', spec: 'ticket handshake', link: SIBLING('kerberos'), blurb: 'The adjacent reflection attack is a hand-built panel in the Kerberos lab.' },
 ];
 

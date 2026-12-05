@@ -174,7 +174,7 @@ export function diffieHellman(signed: boolean): Protocol {
   return {
     id: signed ? 'dh-signed' : 'dh-naive',
     title: signed ? 'Signed Diffie-Hellman' : 'Naive Diffie-Hellman',
-    spec: signed ? 'authenticated DH' : 'unauthenticated DH',
+    spec: signed ? 'signed-share DH secrecy model' : 'unauthenticated DH',
     blurb: signed
       ? 'Each DH share is signed by its sender, so a substituted share fails signature verification.'
       : 'A raw DH exchange with no authentication on the public shares.',

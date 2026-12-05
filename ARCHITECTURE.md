@@ -51,7 +51,7 @@ The search is **breadth-first**, deduplicating on the full canonical state, unti
 
 ## The repair diagnostic (`explain.ts`)
 
-For a secure verdict, the reason is **derived, not asserted**: given the vulnerable and repaired variants, it locates the initiator's pivotal receive and shows — via `unify` and `canSynth` on the real terms — either the field where the relayed reply no longer matches (`M` vs `B`), or the credential the attacker cannot forge (`[g^m]_skB`), plus confirmation the goal term is not in the attacker's knowledge.
+After an exhausted secrecy search on a repaired preset, the receive-check illustration uses symbolic evidence: given the vulnerable and repaired variants, it locates the initiator's pivotal receive and shows — via `unify` and `canSynth` on the real terms — either the field where the relayed reply no longer matches (`M` vs `B`), or the credential the attacker cannot forge (`[g^m]_skB`), plus confirmation the goal term is not in the attacker's knowledge.
 
 ## What is deliberately out of scope
 

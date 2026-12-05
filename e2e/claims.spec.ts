@@ -564,6 +564,11 @@ test('naive Diffie-Hellman: the MITM verdict names the key the attacker owns', a
 
 test('signed Diffie-Hellman: secure, and the obstacle is the signature it cannot forge', async ({ page }) => {
   await select(page, 'dh', true);
+  const note = page.locator('#signed-scope');
+  await expect(note).toContainText('does not check a peer-authentication goal');
+  await expect(note).toContainText('signatures cover individual shares');
+  await expect(page.locator('#library-grid .lib-card').filter({ hasText: 'Signed Diffie-Hellman' }))
+    .toContainText('signed shares · secrecy goal');
   const goal = await goalTerm(page);
   // Signing both shares is a two-message edit, and the schema says so.
   await expect(page.locator('.schema li.changed')).toHaveCount(2);

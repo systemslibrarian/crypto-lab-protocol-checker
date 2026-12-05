@@ -14,6 +14,7 @@ The lab asks whether the attacker can derive a particular secret term. Peer auth
 separate property and needs its own goal. Secrecy is a reachability question. The workbench sets
 the role instances and search limit, then explores the reachable states under those assumptions.
 Each part of the engine is inspectable:
+In the signed-share preset, signatures cover individual shares. Complete key-exchange authentication has additional properties and requires separate goals. For comparison, [TLS 1.3 §4.4.3](https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.3) signs a context-specific handshake transcript in CertificateVerify.
 
 - **`src/symbolic/terms.ts`** — the term algebra and the one modelled equation (`g^ab = g^ba`).
 - **`src/symbolic/unify.ts`** — first-order unification with occurs-check (how a role matches an incoming message).
@@ -41,7 +42,7 @@ The headline result is **Lowe's 1995 attack on Needham-Schroeder Public Key**, r
 5. **The fix, in one edit.** Tick *"Message 2 includes the responder's identity B"* — Lowe's 1995 repair — and re-run the identical search. No trace found; the verdict explains *why* the relay now fails. One field closes a seventeen-year-old flaw.
 6. **The attacker-knowledge panel.** Step through the trace and watch the attacker's known-term set grow. Every term names the rule that derived it (`intercept`, `DEC`, `SPLIT`, …), and the leaked goal is flagged — so nothing here is magic; every deduction is auditable.
 7. **Visible search work.** The status line reports the real numbers: reachable states explored, candidate attacker injections weighed, and interleaving depth — evidence the attack was *enumerated*, not scripted. An expandable note lays out the state, the transition relation, and the deduction rules for the curious.
-8. **The protocol library.** Needham-Schroeder PK (attack), Needham-Schroeder-Lowe (secure in bound), Naive Diffie-Hellman (MITM found), Signed Diffie-Hellman (secure in bound), and a toy Kerberos entry that links to the sibling **crypto-lab-kerberos** lab rather than rebuilding it.
+8. **The protocol library.** Needham-Schroeder PK (attack), Needham-Schroeder-Lowe (secure in bound), Naive Diffie-Hellman (MITM found), Signed Diffie-Hellman (secrecy goal in the bounded model), and a toy Kerberos entry that links to the sibling **crypto-lab-kerberos** lab rather than rebuilding it.
 9. **The honesty panel.** Up top, not buried: this checker assumes perfect cryptography, so "no attack found" means only "no attack in this model, within this bound." It links the side-channel and implementation labs whose attacks it structurally cannot see.
 
 ## When to Use It
