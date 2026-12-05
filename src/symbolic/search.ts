@@ -15,8 +15,7 @@
  * which the attacker can synthesise the goal term — then reconstruct the trace.
  * An empty frontier without a witness supports a negative result for this
  * configured model. If the cap is hit with a nonempty frontier, the result is
- * inconclusive. Neither result extends beyond the configured model:
- * unconditional proof.
+ * inconclusive. Both results are scoped to the configured model.
  */
 
 import { Term, canon, pretty } from './terms.ts';

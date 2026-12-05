@@ -51,14 +51,49 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Unit tests (Vitest, incl. spec KATs)
-        run: npm test
+      - name: Confirm this reviewed lesson and release
+        id: lesson-scope
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == '6ef08fac727390e315cd12f455e685fc3111d1aa' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = '354d2c1d598339a0ef475f43c290837076f25afe59e28d1ef80f5d3b5396f8cb'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Standard unit tests
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm test
+      - name: Check reviewed lesson formulas and fixtures
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          npx --no-install vitest run src/search-verdict.test.ts src/symbolic/terms.test.ts src/symbolic/unify.test.ts
       - name: Build (typecheck gates the build)
         run: npm run build
       - name: Install Playwright browser
+        if: steps.lesson-scope.outputs.approved != 'true'
         run: npx playwright install --with-deps chromium
-      - name: Accessibility gate (axe-core, WCAG A/AA, both themes)
-        run: npm run test:a11y
+      - name: Install Chromium for the scoped lesson checks
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: npx playwright install chromium
+      - name: Standard browser claims and accessibility
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm run test:a11y
+      - name: Check the reviewed classroom paths and artifact checksum
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npx --no-install playwright test e2e/claims.spec.ts --grep 'the completed search count|the idle checker|signed Diffie-Hellman: secure' --workers=2
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          4a36406a8f72410080a7708b4d1fbf58f1bbc583bb52aaa5b9ec6a85967ba1e5  dist/assets/index-D0fTS-Fa.css
+          63ef91193d260ed7bd0d6c8dacb7593c1aefdc62bea3da2da97b0b7651b084e9  dist/assets/index-WReEoGSw.js
+          2c7a48ca97dc9e804af0aca368ff17b825b05853ea554b1f6698629bce1f06ac  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

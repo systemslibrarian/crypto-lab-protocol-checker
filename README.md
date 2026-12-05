@@ -100,7 +100,7 @@ See **[ARCHITECTURE.md](ARCHITECTURE.md)** for a one-page definition of the stat
 
 ## Performance
 
-The search is deterministic breadth-first over a small bounded scenario; every protocol resolves in a few thousand states and single-digit milliseconds. The explored-state counter animates the real count (respecting `prefers-reduced-motion`).
+The search is deterministic breadth-first over a small bounded scenario; every protocol resolves in a few thousand states and single-digit milliseconds. The explored-state counter reports the completed search. A brief presentation pause precedes the verdict unless reduced motion is enabled.
 
 ---
 

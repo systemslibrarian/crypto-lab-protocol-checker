@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /**
@@ -703,4 +704,40 @@ test.describe('with the counter animation running', () => {
     await expect(page.locator('.trace li')).toHaveCount(0);
     await expect(page.locator('#lab-body h3').first()).toHaveText('Protocol under test: Naive Diffie-Hellman');
   });
+});
+
+test('the completed search count stays accurate while its result is revealed', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('.');
+  await select(page, 'dh', true);
+  const time = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({ time });
+  await page.clock.pauseAt(new Date(time.getTime() + 500));
+  await page.locator('#run-btn').press('Enter');
+
+  const status = page.locator('#search-status');
+  await expect(status).toContainText('Search finished');
+  const count = await status.locator('.stat-num').first().innerText();
+  expect(count).toBe('6');
+  await expect(verdictBox(page)).toContainText('Awaiting display');
+  await expect(page.locator('.repair-steps')).toHaveCount(0);
+
+  // The cosmetic presentation must never lower the measured state count.
+  await page.clock.runFor(100);
+  await expect(status.locator('.stat-num').first()).toHaveText(count);
+  await page.clock.runFor(700);
+  await expect(verdictBox(page)).toContainText('No attack in bound');
+  await expect(status.locator('.stat-num').first()).toHaveText(count);
+  await expect(page.locator('.repair-steps')).toBeVisible();
+
+  await page.locator('#run-btn').press('Enter');
+  await page.locator('#fix-toggle').press('Space');
+  await page.clock.runFor(800);
+  await expect(verdictBox(page)).toContainText('Not run yet');
+  await expect(page.locator('.repair-steps')).toHaveCount(0);
+  await expect(page.locator('#fix-toggle')).toBeFocused();
+  await page.clock.resume();
+  const scan = await new AxeBuilder({ page }).include('#lab-body')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });

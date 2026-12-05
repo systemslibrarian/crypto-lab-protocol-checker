@@ -97,10 +97,11 @@ interface State {
   entryKey: string;
   fixOn: boolean;
   result: SearchResult | null;
+  revealing: boolean;
   step: number; //  -1 = before any message; else index into trace
 }
 
-const state: State = { entryKey: 'ns', fixOn: false, result: null, step: -1 };
+const state: State = { entryKey: 'ns', fixOn: false, result: null, revealing: false, step: -1 };
 
 function currentEntry(): LibEntry {
   return LIBRARY.find((e) => e.key === state.entryKey)!;
@@ -256,56 +257,38 @@ function scenarioAndGoal(proto: Protocol): HTMLElement {
 
 // ---- the run --------------------------------------------------------------
 
-let animHandle = 0;
+let revealHandle = 0;
 
 function retireRun(): void {
-  window.clearInterval(animHandle);
+  window.clearTimeout(revealHandle);
   state.result = null;
+  state.revealing = false;
   state.step = -1;
 }
 
 function runCurrent(): void {
   const entry = currentEntry();
-  if (entry.link) return; //  Kerberos: link-only, nothing to run
-  const proto = protocolById(currentProtocolId());
-  const result = runSearch(proto);
+  if (entry.link) return; // Kerberos is a link-only exhibit.
+  retireRun();
+  const result = runSearch(protocolById(currentProtocolId()));
   state.result = result;
-  state.step = -1;
-  render();
-  animateSearch(result);
-}
 
-// Visualise the (real) search: tick the explored-state counter up to its true
-// value, then reveal the verdict + trace. Motion is tied to the action, not idle.
-function animateSearch(result: SearchResult): void {
-  const statusEl = document.getElementById('search-status');
-  const numEl = statusEl?.querySelector('.stat-num') as HTMLElement | null;
-  if (!statusEl || !numEl) return;
-  window.clearInterval(animHandle);
+  const reveal = (): void => {
+    if (state.result !== result) return;
+    state.revealing = false;
+    state.step = result.trace.length - 1;
+    render();
+  };
 
   if (prefersReduced) {
-    numEl.textContent = result.statesExplored.toLocaleString();
-    revealAfterSearch(result);
+    reveal();
     return;
   }
-
-  const target = result.statesExplored;
-  const start = performance.now();
-  const dur = 750;
-  animHandle = window.setInterval(() => {
-    const t = Math.min(1, (performance.now() - start) / dur);
-    numEl.textContent = Math.round(target * t).toLocaleString();
-    if (t >= 1) {
-      window.clearInterval(animHandle);
-      revealAfterSearch(result);
-    }
-  }, 16);
-}
-
-function revealAfterSearch(result: SearchResult): void {
-  // Step to the end so the full trace + final knowledge are shown.
-  state.step = result.trace.length - 1;
+  // The synchronous search has finished. Keep its measured count stable while
+  // the presentation gives the learner a moment before showing the result.
+  state.revealing = true;
   render();
+  revealHandle = window.setTimeout(reveal, 750);
 }
 
 // ---- render ---------------------------------------------------------------
@@ -341,20 +324,21 @@ function render(): void {
   if (entry.fix && entry.fixed) body.append(fixToggle(entry));
 
   // verdicts (two independent indicators) — always present, idle before a run
-  body.append(verdictPanel(proto));
+  const result = state.revealing ? null : state.result;
+  body.append(verdictPanel(proto, result));
 
   // the man-in-the-middle diagram — the headline "show", synced to the stepper
-  if (state.result && state.result.found) body.append(ladderPanel(state.result, proto));
+  if (result?.found) body.append(ladderPanel(result, proto));
 
   // for a secure verdict on a repaired protocol: the engine-DERIVED reason
-  if (searchOutcome(state.result) === 'exhausted') {
+  if (searchOutcome(result) === 'exhausted') {
     const rp = repairPanel(entry);
     if (rp) body.append(rp);
   }
 
   // search status + workbench (only meaningful after a run)
   body.append(searchStatus());
-  if (state.result) body.append(workbench());
+  if (result) body.append(workbench());
 
   if (focusedId === 'fix-toggle') {
     body.querySelector<HTMLInputElement>('#fix-toggle')?.focus();
@@ -399,9 +383,8 @@ function fixToggle(entry: LibEntry): HTMLElement {
   return wrap;
 }
 
-function verdictPanel(proto: Protocol): HTMLElement {
+function verdictPanel(proto: Protocol, r: SearchResult | null): HTMLElement {
   const wrap = el('div', { class: 'verdicts' });
-  const r = state.result;
 
   // Indicator 1 — the cryptographic primitive. In this model it is ALWAYS
   // perfect: nothing here ever breaks encryption. This is deliberately NOT the
@@ -424,7 +407,10 @@ function verdictPanel(proto: Protocol): HTMLElement {
   let icon = '·';
   let text = 'Not run yet';
   let note = 'This workbench is idle. Press Run to search the selected model. The library evaluates its presets separately when the page loads.';
-  if (r) {
+  if (state.revealing) {
+    text = 'Awaiting display';
+    note = 'The search has finished. The verdict appears after this brief pause.';
+  } else if (r) {
     const outcome = searchOutcome(r);
     if (outcome === 'witness') {
       cls = 'indicator indicator--alarm';
@@ -469,6 +455,14 @@ function searchStatus(): HTMLElement {
   });
   if (!r) {
     box.append('Idle. The search explores interleavings of the configured sessions and candidate messages within the model.');
+    return box;
+  }
+  if (state.revealing) {
+    box.append(
+      'Search finished. Explored ',
+      el('span', { class: 'stat-num' }, [r.statesExplored.toLocaleString()]),
+      ' reachable states. The result will appear shortly.',
+    );
     return box;
   }
   box.append(
