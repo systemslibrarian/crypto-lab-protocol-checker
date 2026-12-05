@@ -234,6 +234,8 @@ function labCard(): HTMLElement {
   // dynamic body (schema, fix toggle, verdicts, workbench) rendered by render()
   card.append(el('div', { id: 'lab-body' }, [
     el('div', { id: 'lab-state' }),
+    el('div', { id: 'search-announcement', role: 'status', 'aria-atomic': 'true' }),
+    el('div', { id: 'lab-result' }),
     expertDetails(),
   ]));
   return card;
@@ -296,10 +298,13 @@ function runCurrent(): void {
 function render(): void {
   const body = document.getElementById('lab-state');
   const explanation = document.querySelector<HTMLDetailsElement>('#lab-body .expert');
-  if (!body || !explanation) return;
+  const announcement = document.getElementById('search-announcement');
+  const resultPane = document.getElementById('lab-result');
+  if (!body || !explanation || !announcement || !resultPane) return;
   const active = document.activeElement;
-  const focusedId = active && body.contains(active) ? active.id : '';
-  body.innerHTML = '';
+  const focusedId = active && (body.contains(active) || resultPane.contains(active)) ? active.id : '';
+  body.replaceChildren();
+  resultPane.replaceChildren();
   const entry = currentEntry();
 
   // sync select + run button
@@ -310,6 +315,7 @@ function render(): void {
   explanation.hidden = !!entry.link;
 
   if (entry.link) {
+    announcement.replaceChildren();
     body.append(linkOnlyBody(entry));
     refreshLibraryChips();
     return;
@@ -337,15 +343,16 @@ function render(): void {
   }
 
   // search status + workbench (only meaningful after a run)
-  body.append(searchStatus());
-  if (result) body.append(workbench());
+  const status = searchStatus();
+  if (announcement.textContent !== status.textContent) announcement.replaceChildren(status);
+  if (result) resultPane.append(workbench());
 
   if (focusedId === 'fix-toggle') {
     body.querySelector<HTMLInputElement>('#fix-toggle')?.focus();
   } else if (focusedId === 'trace-step-back' || focusedId === 'trace-step-forward') {
     const fallback = focusedId === 'trace-step-back' ? 'trace-step-forward' : 'trace-step-back';
-    const replacement = body.querySelector<HTMLButtonElement>(`#${focusedId}:enabled`)
-      ?? body.querySelector<HTMLButtonElement>(`#${fallback}:enabled`);
+    const replacement = resultPane.querySelector<HTMLButtonElement>(`#${focusedId}:enabled`)
+      ?? resultPane.querySelector<HTMLButtonElement>(`#${fallback}:enabled`);
     replacement?.focus();
   }
 
@@ -450,8 +457,6 @@ function searchStatus(): HTMLElement {
   const box = el('div', {
     class: 'search-status',
     id: 'search-status',
-    role: 'status',
-    'aria-live': 'polite',
   });
   if (!r) {
     box.append('Idle. The search explores interleavings of the configured sessions and candidate messages within the model.');

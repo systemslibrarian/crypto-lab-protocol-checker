@@ -713,6 +713,9 @@ test('the completed search count stays accurate while its result is revealed', a
   const time = new Date('2026-01-01T00:00:00Z');
   await page.clock.install({ time });
   await page.clock.pauseAt(new Date(time.getTime() + 500));
+  const announcement = page.getByRole('status');
+  const liveRegion = await announcement.elementHandle();
+  expect(liveRegion).not.toBeNull();
   await page.locator('#run-btn').press('Enter');
 
   const status = page.locator('#search-status');
@@ -727,6 +730,8 @@ test('the completed search count stays accurate while its result is revealed', a
   await expect(status.locator('.stat-num').first()).toHaveText(count);
   await page.clock.runFor(700);
   await expect(verdictBox(page)).toContainText('No attack in bound');
+  expect(await liveRegion!.evaluate(node => node.isConnected)).toBe(true);
+  await expect(announcement).toContainText('The frontier emptied');
   await expect(status.locator('.stat-num').first()).toHaveText(count);
   await expect(page.locator('.repair-steps')).toBeVisible();
 
