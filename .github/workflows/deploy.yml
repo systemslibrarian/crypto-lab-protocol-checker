@@ -51,51 +51,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Confirm this reviewed lesson and release
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == 'ec14f4a7f033257d075321c4c17fea86fd2f92e7' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = 'b82842d431e712b4dd1b5b0480edeff95afa18830f6054da954de90001caf493'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          else
-            exit 1
-          fi
-
-      - name: Standard unit tests
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm test
-      - name: Check reviewed lesson formulas and fixtures
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          npx --no-install vitest run src/search-verdict.test.ts src/symbolic/terms.test.ts src/symbolic/unify.test.ts
+      - name: Unit tests (Vitest, incl. spec KATs)
+        run: npm test
       - name: Build (typecheck gates the build)
         run: npm run build
       - name: Install Playwright browser
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npx playwright install --with-deps chromium
-      - name: Install Chromium for the scoped lesson checks
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: npx playwright install chromium
-      - name: Standard browser claims and accessibility
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm run test:a11y
-      - name: Check the reviewed classroom paths and artifact checksum
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npx --no-install playwright test e2e/claims.spec.ts --grep 'the completed search count|the idle checker' --workers=2
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          4a36406a8f72410080a7708b4d1fbf58f1bbc583bb52aaa5b9ec6a85967ba1e5  dist/assets/index-D0fTS-Fa.css
-          3ed953465bed38548fd43763816498d3c598b054772b2ebb34e46f9e9c1017e8  dist/assets/index-kWP8uN-9.js
-          9516dc9aa69172aafb96843fc5d3046339b5c4f1c24c0449c5a324c4d8e01535  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+      - name: Accessibility gate (axe-core, WCAG A/AA, both themes)
+        run: npm run test:a11y
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
