@@ -253,7 +253,8 @@ function scenarioAndGoal(proto: Protocol): HTMLElement {
     proto.scenario,
     ' ',
     el('strong', {}, ['Goal: ']),
-    `does the attacker learn ${pretty(proto.goal)}? (${proto.goalDesc})`,
+    `does the attacker learn ${pretty(proto.goal)}? (${proto.goalDesc}) `,
+    `This preset has ${proto.instances.length} role instances and a cap of ${proto.bound.toLocaleString()} state expansions.`,
   ]);
 }
 
@@ -470,20 +471,20 @@ function searchStatus(): HTMLElement {
   }
   if (state.revealing) {
     box.append(
-      'Search finished. Explored ',
+      'Search finished. Expanded ',
       el('span', { class: 'stat-num' }, [r.statesExplored.toLocaleString()]),
-      ' reachable states. The result will appear shortly.',
+      ' states. The result will appear shortly.',
     );
     return box;
   }
   box.append(
-    'Explored ',
+    'Expanded ',
     el('span', { class: 'stat-num' }, [r.statesExplored.toLocaleString()]),
-    ` reachable states — weighing `,
+    ' states, considered ',
     el('span', { class: 'stat-num' }, [r.injectionsTried.toLocaleString()]),
-    ` candidate attacker injections down to depth `,
+    ' matching receive candidates, and generated paths up to ',
     el('span', { class: 'stat-num' }, [String(r.searchDepth)]),
-    ` (bound: ${r.bound.toLocaleString()} states). `,
+    ` steps deep (cap ${r.bound.toLocaleString()} state expansions). `,
     r.found
       ? 'One interleaving reached a state where the attacker knows the goal — nobody described this attack to the search; it was found by enumeration.'
       : r.boundHit
@@ -681,7 +682,7 @@ function expertDetails(): HTMLElement {
       'The attacker composes messages with a fixed rule set: it can split pairs and decrypt anything it holds the key for (analysis), and it can pair, encrypt under any public key, sign with a private key it holds, build a DH share or session key, or simply forward a term it already has (synthesis). Forwarding is the subtle one — it lets the attacker relay an opaque ciphertext it cannot read, which is exactly how Lowe’s attack passes B’s reply through A.',
     ]),
     el('p', {}, [
-      'The breadth-first search deduplicates full states. It stops when it finds a witness, exhausts the modeled frontier, or reaches the state cap with work remaining. A capped result is inconclusive. A witness gives a shortest trace in this transition model. Everything is in ',
+      'The breadth-first search deduplicates full states. It stops when it finds a witness, exhausts the modeled frontier, or reaches the state cap with work remaining. A capped result is inconclusive. Expansions count states taken from the queue for processing. The receive counter counts matches before deduplication, and depth counts send and receive steps in generated paths. A witness gives a shortest trace in this transition model. Everything is in ',
       el('span', { class: 'mono' }, ['src/symbolic/']),
       ' and covered by unit tests and the four known-answer attack reproductions.',
     ]),

@@ -114,7 +114,7 @@ async function knowledge(page: Page): Promise<Known[]> {
 async function counters(page: Page): Promise<Counters> {
   const text = ((await page.locator('#search-status').textContent()) ?? '').trim();
   const m =
-    /Explored ([\d,]+) reachable states — weighing ([\d,]+) candidate attacker injections down to depth (\d+) \(bound: ([\d,]+) states\)/.exec(
+    /Expanded ([\d,]+) states, considered ([\d,]+) matching receive candidates, and generated paths up to (\d+) steps deep \(cap ([\d,]+) state expansions\)/.exec(
       text,
     );
   expect(m, `unparsable status line: ${text}`).not.toBeNull();
@@ -715,6 +715,9 @@ test('the completed search count stays accurate while its result is revealed', a
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('.');
   await select(page, 'dh', true);
+  const scenario = page.locator('.scenario-note');
+  await expect(scenario).toContainText(/has \d+ role instances and a cap of [\d,]+ state expansions/);
+  const configuredCap = Number((await scenario.innerText()).match(/cap of ([\d,]+)/)![1].replaceAll(',', ''));
   const time = new Date('2026-01-01T00:00:00Z');
   await page.clock.install({ time });
   await page.clock.pauseAt(new Date(time.getTime() + 500));
@@ -737,6 +740,12 @@ test('the completed search count stays accurate while its result is revealed', a
   await expect(verdictBox(page)).toContainText('No attack in bound');
   expect(await liveRegion!.evaluate(node => node.isConnected)).toBe(true);
   await expect(announcement).toContainText('The frontier emptied');
+  const measured = await counters(page);
+  expect(measured).toMatchObject({ explored: 6, bound: configuredCap });
+  expect(measured.depth).toBeGreaterThan(0);
+  await page.locator('.expert summary').click();
+  await expect(page.locator('.expert')).toContainText('receive counter counts matches before deduplication');
+  await expect(page.locator('.expert')).toContainText('depth counts send and receive steps in generated paths');
   await expect(status.locator('.stat-num').first()).toHaveText(count);
   await expect(page.locator('.repair-steps')).toBeVisible();
 
