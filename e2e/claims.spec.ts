@@ -173,6 +173,9 @@ test.afterEach(() => {
 });
 
 test('the idle checker claims nothing until it is run', async ({ page }) => {
+  await expect(page.getByText(/ciphertext can be opened only/)).toContainText(
+    'the corresponding decryption key available',
+  );
   await expect(verdictBox(page)).toHaveClass(/indicator--idle/);
   await expect(verdictBox(page)).toContainText('Not run yet');
   await expect(page.locator('#search-status')).toContainText('Idle.');

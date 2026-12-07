@@ -8,7 +8,7 @@ Choose a protocol preset and check its secrecy goal. The checker can find a trac
 
 ## What It Is
 
-The **Dolev-Yao model** (1983) treats every message as a *term* — a tree of names, nonces, keys, pairs, and encryptions — and cryptography as *perfect*: an encryption `{m}_k` is an opaque box that opens only with the matching key. The attacker owns the network. It intercepts every message and can send anything it can assemble from what it has seen (forward, split apart, re-encrypt with keys it holds) — but it cannot guess a nonce or open a ciphertext addressed to someone else.
+The **Dolev-Yao model** (1983) treats each message as a *term* made from names, nonces, keys, pairs, and encryptions. The network adversary can intercept messages and send terms it can assemble from its knowledge. An honestly generated fresh nonce stays unknown until the model reveals it. An encryption `{m}_k` remains opaque unless the corresponding decryption key can be derived under the model’s rules. The ciphertext’s intended recipient does not determine which keys are known.
 
 The lab asks whether the attacker can derive a particular secret term. Peer authentication is a
 separate property and needs its own goal. Secrecy is a reachability question. The workbench sets

@@ -196,7 +196,7 @@ function introCard(): HTMLElement {
     el('p', { class: 'kicker' }, ['What is this']),
     el('h2', {}, ['The attacker owns the network']),
     el('p', { class: 'lede' }, [
-      'Model the attacker as someone who controls every wire: they intercept every message, and they can send any message they can assemble from what they have seen. They cannot break cryptography — they cannot guess a nonce or open a ciphertext addressed to someone else — but they can forward, split apart, and re-encrypt.',
+      'The network adversary can intercept messages and send terms it can assemble from its knowledge. An honestly generated nonce stays unknown until the model reveals it. A ciphertext can be opened only when the rules make the corresponding decryption key available. The model treats the cipher as opaque otherwise.',
     ]),
     el('p', {}, [
       'This workbench checks a secrecy goal: can the attacker learn the selected term? Peer authentication is a separate property that requires its own goal. The checker explores reachable states under the chosen scenario and explains every deduction with a named rule.',
