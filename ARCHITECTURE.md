@@ -4,7 +4,7 @@ A single-page definition of the symbolic model this lab implements, so the engin
 
 ## The model in one paragraph
 
-A protocol is a fixed set of honest role **instances** (a bounded scenario). The **attacker owns the network**: every message an honest instance sends is added to the attacker's knowledge, and every message an honest instance receives must be one the attacker can **produce**. Cryptography is **perfect** — an encryption is an opaque term that opens only with the matching key. The checker searches the reachable states for one in which the attacker can synthesise a designated **goal** term. If it finds one, the path to it is an attack; if the frontier empties within the bound, the verdict is "no attack in bound."
+A protocol is a fixed set of honest role **instances** (a bounded scenario). The **attacker owns the network**: every message an honest instance sends is added to the attacker's knowledge, and every message an honest instance receives must be one the attacker can **produce**. Cryptography is **perfect** — an encryption is an opaque term that opens only with the matching key. The checker searches the reachable states for one in which the attacker can synthesise a designated **goal** term. If it finds one, the path is a witness for the modeled secrecy goal. If the frontier empties without a witness, the verdict is "no attack in bound" for the configured finite session model. Reaching the separate state cap while the frontier still contains work gives an inconclusive result.
 
 ## Terms (`terms.ts`)
 
@@ -47,7 +47,7 @@ A **state** is `(progress per instance, bindings per instance, attacker knowledg
 - an instance whose next step is a **send** emits its (now ground) message; the attacker intercepts it — one deterministic successor;
 - an instance whose next step is a **receive** fires once per `produce` result — one successor per deliverable message.
 
-The search is **breadth-first**, deduplicating on the full canonical state, until the attacker can synthesise the goal (with an optional honesty **guard**: the leak only counts if the victim believed it was talking to an honest peer) or the frontier empties or the state **bound** is hit. Because it is breadth-first, a returned trace is a *shortest* attack. The bound is displayed; "no attack found" is always relative to it.
+The search is **breadth-first**, deduplicating on the full canonical state, until the attacker can synthesise the goal (with an optional honesty **guard**: the leak only counts if the victim believed it was talking to an honest peer) or the frontier empties or the state **bound** is hit. Breadth-first order makes the first witness shortest in modeled send and receive steps. The display reports both the configured number of role instances and the state expansion cap. Exhaustion covers the reachable states of this model. A capped search covers only the explored prefix.
 
 ## The repair diagnostic (`explain.ts`)
 
