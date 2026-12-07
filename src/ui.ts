@@ -524,7 +524,7 @@ function ladderPanel(r: SearchResult, proto: Protocol): HTMLElement {
     el('p', { class: 'kicker' }, ['The attack, as two sessions']),
     el('h3', {}, ['One attacker, two conversations']),
     el('p', {}, [
-      `Every message crosses ${proto.attacker}. Read the two tinted columns as two separate sessions ${proto.attacker} runs at once — and watch it forward between them. Step the trace to advance.`,
+      `Every message crosses ${proto.attacker}. Read the two tinted columns as two separate sessions ${proto.attacker} runs at once — and watch it forward between them. The full sequence stays visible while the stepper highlights the current message.`,
     ]),
   );
 
@@ -553,6 +553,7 @@ function ladderPanel(r: SearchResult, proto: Protocol): HTMLElement {
       class: ['rung', rightSession ? 'rung-right' : 'rung-left', shown ? 'shown' : '', i === state.step ? 'current' : '']
         .join(' ')
         .trim(),
+      'aria-current': i === state.step ? 'step' : 'false',
     });
     const bar = el('div', {
       class: `rung-bar ${to > from ? 'to-right' : 'to-left'}`,
@@ -687,6 +688,9 @@ function expertDetails(): HTMLElement {
       ' and covered by unit tests and the four known-answer attack reproductions.',
     ]),
   );
+  d.append(el('p', {}, [
+    'If the search finds a witness, the full trace stays visible. Stepping highlights the current message and updates the knowledge set for that point.',
+  ]));
   return d;
 }
 
@@ -723,14 +727,19 @@ function tracePanel(r: SearchResult): HTMLElement {
   });
   r.trace.forEach((s, i) => list.append(traceItem(s, i)));
   panel.append(list);
-  panel.append(stepper(r));
+  panel.append(
+    el('p', { class: 'ind-note' }, [
+      'The full trace stays visible. Stepping highlights the current message and updates the knowledge set for that point.',
+    ]),
+    stepper(r),
+  );
   return panel;
 }
 
 function traceItem(s: TraceStep, i: number): HTMLElement {
   const shown = i <= state.step;
   const cls = ['', shown ? 'shown' : '', i === state.step ? 'current' : ''].join(' ').trim();
-  const li = el('li', { class: cls });
+  const li = el('li', { class: cls, 'aria-current': i === state.step ? 'step' : 'false' });
   li.append(
     el('div', { class: 'wire' }, [
       `${s.from} `,

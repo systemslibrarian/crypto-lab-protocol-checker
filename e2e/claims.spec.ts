@@ -187,6 +187,13 @@ test('the idle checker claims nothing until it is run', async ({ page }) => {
   await expect(page.locator('.schema li')).toHaveCount(3);
   await expect(page.locator('.schema li.changed')).toHaveCount(1);
   await expect(page.locator('#run-btn')).toBeEnabled();
+  const expert = page.locator('#lab-body .expert');
+  await expert.locator('summary').press('Enter');
+  await expect(expert).toContainText('the full trace stays visible');
+  await expect(expert).toContainText('Stepping highlights the current message');
+  const scan = await new AxeBuilder({ page }).include('#lab-body .expert')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 test('the attack verdict is the verdict the attacker-knowledge panel implies', async ({ page }) => {
@@ -352,7 +359,7 @@ test('the ladder mirrors the trace and names exactly who is deceived', async ({ 
   });
 });
 
-test('stepping the trace reveals one message at a time and grows the knowledge set', async ({ page }) => {
+test('stepping the trace identifies the current message and grows the knowledge set', async ({ page }) => {
   const goal = await goalTerm(page);
   await runSearch(page);
   const rows = await wireRows(page);
@@ -369,6 +376,7 @@ test('stepping the trace reveals one message at a time and grows the knowledge s
   await expect(back).toBeDisabled();
   await expect(page.locator('.trace li.shown')).toHaveCount(0);
   await expect(page.locator('.ladder-rows li.shown')).toHaveCount(0);
+  await expect(page.locator('.trace [aria-current=step], .ladder-rows [aria-current=step]')).toHaveCount(0);
 
   // Before any message the attacker holds only the public baseline plus the
   // corrupt party's key — nothing intercepted, nothing derived.
@@ -385,6 +393,10 @@ test('stepping the trace reveals one message at a time and grows the knowledge s
     await expect(page.locator('.ladder-rows li.shown')).toHaveCount(i + 1);
     await expect(page.locator('.trace li.current')).toHaveCount(1);
     await expect(page.locator('.trace li').nth(i)).toHaveClass(/current/);
+    for (const list of ['.trace', '.ladder-rows']) {
+      await expect(page.locator(`${list} [aria-current=step]`)).toHaveCount(1);
+      await expect(page.locator(`${list} li`).nth(i)).toHaveAttribute('aria-current', 'step');
+    }
 
     const facts = await knowledge(page);
     // Knowledge only ever grows as the trace advances.
