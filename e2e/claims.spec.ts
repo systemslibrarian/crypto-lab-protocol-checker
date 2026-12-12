@@ -194,7 +194,13 @@ test('the idle checker claims nothing until it is run', async ({ page }) => {
   await expert.locator('summary').press('Enter');
   await expect(expert).toContainText('the full trace stays visible');
   await expect(expert).toContainText('Stepping highlights the current message');
-  const scan = await new AxeBuilder({ page }).include('#lab-body .expert')
+  const scope = page.getByRole('region', { name: 'Scope of the checker' });
+  await expect(scope).toContainText('can prove a stated property for unbounded sessions in a specified symbolic model');
+  await expect(scope).toContainText('can bound an adversary’s success probability under stated assumptions');
+  await expect(scope.getByRole('link', { name: 'Tamarin', exact: true })).toHaveAttribute(
+    'href', 'https://tamarin-prover.com/manual/master/book/001_introduction.html'
+  );
+  const scan = await new AxeBuilder({ page }).include('#lab-body .expert').include('#checker-scope')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });

@@ -925,14 +925,18 @@ function refreshLibraryChips(): void {
 }
 
 function scopeCard(): HTMLElement {
-  const card = el('section', { class: 'card' });
+  const card = el('section', { class: 'card', id: 'checker-scope', 'aria-labelledby': 'checker-scope-heading' });
   card.append(
     el('p', { class: 'kicker' }, ['Scope & honesty']),
-    el('h2', {}, ['What this is not']),
+    el('h2', { id: 'checker-scope-heading' }, ['Scope of the checker']),
     el('ul', { class: 'notes' }, [
       el('li', {}, [
-        el('strong', {}, ['Not a provable-security lab. ']),
-        'Symbolic analysis searches for attacks in the Dolev-Yao model. It is a different discipline from computational proofs and game-hopping reductions, which reason about probabilities and running times — CryptoVerif is the tool on that other branch. Neither subsumes the other.',
+        el('strong', {}, ['Symbolic and computational claims. ']),
+        'This checker explores a fixed symbolic model. ',
+        el('a', { href: 'https://tamarin-prover.com/manual/master/book/001_introduction.html' }, ['Tamarin']),
+        ' can prove a stated property for unbounded sessions in a specified symbolic model when its proof search succeeds. ',
+        el('a', { href: 'https://bblanche.gitlabpages.inria.fr/CryptoVerif/' }, ['CryptoVerif']),
+        ' reasons in a computational model and can bound an adversary’s success probability under stated assumptions.',
       ]),
       el('li', {}, [
         el('strong', {}, ['Not a ProVerif/Tamarin clone. ']),

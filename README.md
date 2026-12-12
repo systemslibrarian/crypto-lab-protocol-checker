@@ -64,7 +64,7 @@ The model is an abstraction, and its limits are the point of the lab:
 - **Perfect cryptography.** Encryption is opaque — no key recovery, no algebraic leakage, no side channels, no timing, no implementation bugs. Every attack in [timing-oracle](https://systemslibrarian.github.io/crypto-lab-timing-oracle/), [power-trace](https://systemslibrarian.github.io/crypto-lab-power-trace/), [kem-trap](https://systemslibrarian.github.io/crypto-lab-kem-trap/), and [padding-oracle](https://systemslibrarian.github.io/crypto-lab-padding-oracle/) is invisible to this checker.
 - **Bounded search.** The preset fixes a finite session model, and a separate state cap limits its exploration. Check whether the frontier emptied before interpreting the absence of a witness.
 - **One equation only.** The single algebraic property modelled is `g^ab = g^ba` (a canonical unordered DH key). No XOR, no partial-DH unification, no broader equational theory.
-- **Not provable security.** Symbolic analysis and computational (game-hopping) proofs are different disciplines; neither subsumes the other. CryptoVerif is the tool on the computational branch.
+- **Not provable security.** This checker draws conclusions within its finite symbolic model. Tamarin can prove properties for unbounded sessions in a specified symbolic model when its proof search succeeds. CryptoVerif reasons about computational security under stated primitive assumptions.
 
 ## Real-World Usage
 

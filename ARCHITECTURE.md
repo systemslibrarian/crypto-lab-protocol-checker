@@ -20,7 +20,7 @@ Term ::= name(x) | nonce(x) | pub(T) | priv(T)
 
 ## Unification (`unify.ts`)
 
-Standard first-order unification with occurs-check, over a substitution `Subst = Map<varName, Term>`. `unify(pattern, message)` is how a role decides whether an incoming message matches the pattern it awaits, binding the pattern's holes. `kdf` unifies up to share symmetry. This is also what makes relaying possible: the attacker unifies an initiator's waiting pattern against an opaque ciphertext it intercepted, binding a hole to a value it never learned.
+Standard first-order unification with occurs-check, over a substitution `Subst = Map<varName, Term>`. `unify(pattern, message)` is how a role decides whether an incoming message matches the pattern it awaits, binding the pattern's holes. `kdf` unifies up to share symmetry. The enumerator can match a recipient’s receive pattern against a forwarded symbolic ciphertext. The resulting bindings belong to the receiving role’s state. They do not reveal the encrypted contents to the attacker.
 
 ## The attacker (`intruder.ts`)
 
@@ -34,7 +34,7 @@ Knowledge is a set of **facts** (`{term, rule, from}`), closed under **analysis*
 | Synthesis | `ENC` | encrypt a known term under any (public) key |
 | Synthesis | `SIGN` | sign, only with a private key the attacker holds |
 | Synthesis | `DH` | `g^x` from a known exponent `x` |
-| Synthesis | `KDF` | a DH key `g^ab` from **one exponent and the other's share** — never from the two public shares alone (the CDH assumption) |
+| Synthesis | `KDF` | a DH key `g^ab` from **one exponent and the other's share** ; the symbolic deduction rule does not derive it from two public shares alone |
 | Synthesis | `FWD` | forward any term already held (the opaque relay) |
 | Axiom | `PUB` | all names and public keys are public |
 
@@ -55,7 +55,7 @@ After an exhausted secrecy search on a repaired preset, the receive-check illust
 
 ## What is deliberately out of scope
 
-Unbounded verification; a ProVerif/Tamarin input language; equational theories beyond `g^ab = g^ba`; protocol authoring; and computational (game-hopping) proofs, which are a different discipline (CryptoVerif's branch). See the in-page "What this is not" panel and the README.
+Unbounded verification; a ProVerif/Tamarin input language; equational theories beyond `g^ab = g^ba`; protocol authoring; and computational (game-hopping) proofs, which are a different discipline (CryptoVerif's branch). See the in-page "Scope of the checker" panel and the README.
 
 ## Test surface
 
