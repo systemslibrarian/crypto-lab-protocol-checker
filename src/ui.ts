@@ -488,8 +488,8 @@ function searchStatus(): HTMLElement {
     r.found
       ? 'One interleaving reached a state where the attacker knows the goal — nobody described this attack to the search; it was found by enumeration.'
       : r.boundHit
-        ? 'Hit the state cap before finding an attack.'
-        : 'The frontier emptied with no attack reachable in this bound.',
+        ? 'Inconclusive. Unexplored states remain after reaching the cap.'
+        : 'The frontier emptied without a witness in the configured finite model.',
   );
   return box;
 }

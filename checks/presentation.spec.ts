@@ -41,6 +41,10 @@ test('idle and capped evidence stay distinct from a completed verdict', async ({
   await page.locator('#run-btn').click();
   await expect(verdict).toContainText('Inconclusive — state cap reached');
   await expect(verdict).toContainText('Unexplored states remain');
+  const status = page.locator('#search-announcement');
+  await expect(status).toHaveAttribute('role', 'status');
+  await expect(status).toContainText('Inconclusive. Unexplored states remain after reaching the cap.');
+
   await expect(page.locator('#lab-body .indicator--ok, .repair-card')).toHaveCount(0);
   const { violations } = await new AxeBuilder({ page })
     .include('#lab-body .verdicts')
