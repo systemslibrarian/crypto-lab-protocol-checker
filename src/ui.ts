@@ -8,7 +8,7 @@
 
 import { runSearch, SearchResult, TraceStep } from './symbolic/search.ts';
 import { protocolById, Protocol } from './symbolic/protocol.ts';
-import { analyse, RULE_TEXT, Fact } from './symbolic/intruder.ts';
+import { analyse, baseKnowledge, RULE_TEXT, Fact } from './symbolic/intruder.ts';
 import { explainRepair } from './symbolic/explain.ts';
 import { canon, pretty } from './symbolic/terms.ts';
 import { searchOutcome } from './search-verdict.ts';
@@ -352,7 +352,7 @@ function render(): void {
   // search status + workbench (only meaningful after a run)
   const status = searchStatus();
   if (announcement.textContent !== status.textContent) announcement.replaceChildren(status);
-  if (result) resultPane.append(workbench());
+  if (result) resultPane.append(workbench(result, proto));
 
   if (focusedId === 'fix-toggle') {
     body.querySelector<HTMLInputElement>('#fix-toggle')?.focus();
@@ -496,10 +496,9 @@ function searchStatus(): HTMLElement {
 
 // ---- workbench: trace stepper + attacker knowledge ------------------------
 
-function workbench(): HTMLElement {
-  const r = state.result!;
+function workbench(r: SearchResult, proto: Protocol): HTMLElement {
   const wrap = el('div', { class: 'workbench' });
-  wrap.append(tracePanel(r), knowledgePanel(r));
+  wrap.append(tracePanel(r), knowledgePanel(r, proto));
   return wrap;
 }
 
@@ -775,7 +774,7 @@ function stepper(r: SearchResult): HTMLElement {
   return bar;
 }
 
-function knowledgePanel(r: SearchResult): HTMLElement {
+function knowledgePanel(r: SearchResult, proto: Protocol): HTMLElement {
   const panel = el('div', { class: 'panel' });
   panel.append(
     el('h3', {}, [
@@ -786,14 +785,15 @@ function knowledgePanel(r: SearchResult): HTMLElement {
 
   // Facts the attacker holds after the currently-shown step (or the initial
   // knowledge before any message).
-  const knownRaw: Fact[] = state.step < 0 ? initialKnowledge(r) : analyse(r.trace[state.step].knownAfter);
+  const baseline = baseKnowledge(proto.names, proto.corrupt, proto.attackerTerms);
+  const knownRaw: Fact[] = analyse(state.step < 0 ? baseline : r.trace[state.step].knownAfter);
   // What the attacker held one step earlier, so "new at this step" means it.
   // At step 0 that predecessor is the *initial* knowledge panel (names, public
   // keys, corrupt parties' keys) — not the empty set, which would highlight the
   // whole public baseline as freshly derived from message 1 and contradict the
   // panel's own "before any message" listing.
   const prevFacts: Fact[] =
-    state.step < 0 ? [] : state.step === 0 ? initialKnowledge(r) : analyse(r.trace[state.step - 1].knownAfter);
+    state.step < 0 ? [] : analyse(state.step === 0 ? baseline : r.trace[state.step - 1].knownAfter);
   const prevKnown = new Set(prevFacts.map((f) => canon(f.term)));
 
   const goalCanon = canon(r.goal);
@@ -837,21 +837,11 @@ function knowledgePanel(r: SearchResult): HTMLElement {
   panel.append(
     el('p', { class: 'ind-note' }, [
       state.step < 0
-        ? 'Before any message: names, public keys, and the keys of corrupt parties.'
+        ? 'Before any message: starting facts for the selected preset, including names, public keys and any material assigned to the attacker.'
         : 'Highlighted terms are new at this step. Every non-initial term names the rule that derived it.',
     ]),
   );
   return panel;
-}
-
-function initialKnowledge(r: SearchResult): Fact[] {
-  // Reconstruct pre-trace knowledge from the first step's snapshot minus the
-  // first intercept — simplest is to analyse an empty-history baseline.
-  if (r.trace.length === 0) return [];
-  // The first step's knownAfter for a recv equals the baseline; for a send it
-  // includes one intercept. Analyse the baseline by dropping intercepts.
-  const baseFacts = r.trace[0].knownAfter.filter((f) => f.rule !== 'intercept');
-  return analyse(baseFacts);
 }
 
 // ---- library + scope ------------------------------------------------------

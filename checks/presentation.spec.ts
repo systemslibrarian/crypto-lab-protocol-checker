@@ -95,3 +95,27 @@ test('the scope statement and open explanation survive an ordinary verdict revea
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
 });
+
+test('a result without a trace still lists the selected model’s starting facts', async ({ page }) => {
+  await openWithCappedResult(page);
+  const select = page.locator('#proto-select');
+  const run = page.locator('#run-btn');
+  const knowledge = page.locator('.knowledge');
+  await run.press('Enter');
+  await expect(knowledge.locator('li')).toHaveCount(7);
+  await expect(knowledge.locator('.term').getByText('skM', { exact: true })).toBeVisible();
+  await expect(knowledge.locator('.goal-hit')).toHaveCount(0);
+
+  await select.selectOption('dh');
+  await expect(knowledge).toHaveCount(0);
+  await page.locator('#fix-toggle').press('Space');
+  await run.press('Enter');
+  await expect(knowledge.locator('li')).toHaveCount(9);
+  await expect(knowledge.locator('.term').getByText('m', { exact: true })).toBeVisible();
+  await expect(knowledge.locator('.term').getByText('g^m', { exact: true })).toBeVisible();
+  await expect(knowledge.locator('.goal-hit')).toHaveCount(0);
+  await expect(page.locator('#search-announcement')).toContainText('Inconclusive');
+  const { violations } = await new AxeBuilder({ page }).include('.workbench')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});
