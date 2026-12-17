@@ -616,7 +616,10 @@ async function runSearch(page: Page, expect_: 'alarm' | 'ok'): Promise<void> {
   // synchronously, then `revealAfterSearch` re-renders at the last step — so the
   // workbench existing is the completion signal the code itself defines.
   await expect(page.locator('.workbench')).toBeVisible();
-  await expect(page.locator('#search-status')).toContainText('Explored');
+  // The settled status line (not the interim "Search finished. Expanded N states."
+  // shown while the verdict is revealed) opens with the expansion count and goes
+  // on to the receive-candidate counter. Wording from b36b033.
+  await expect(page.locator('#search-status')).toHaveText(/^Expanded [\d,]+ states, considered [\d,]+ matching receive candidates/);
 }
 
 /** How many messages the current trace holds, read off the stepper's own text. */
