@@ -327,6 +327,13 @@ function render(): void {
   // schema + fix toggle
   body.append(el('h3', {}, [`Protocol under test: ${proto.title}`]));
   body.append(schemaList(proto.id));
+  if (entry.key === 'ns') {
+    body.append(el('p', { id: 'ns-model-scope' }, [
+      'Public keys are assumed known before this preset starts. Its three displayed messages correspond to messages 3, 6, and 7 of the original seven-message exchange. The other four distribute public keys. See ',
+      el('a', { href: 'https://doi.org/10.1016/0020-0190(95)00144-2' }, ['Lowe’s 1995 paper']),
+      ', p. 132.',
+    ]));
+  }
   body.append(scenarioAndGoal(proto));
   if (entry.fix && entry.fixed) body.append(fixToggle(entry));
   if (proto.id === 'dh-signed') {
@@ -684,7 +691,7 @@ function expertDetails(): HTMLElement {
     el('p', {}, [
       'The breadth-first search deduplicates full states. It stops when it finds a witness, exhausts the modeled frontier, or reaches the state cap with work remaining. A capped result is inconclusive. Expansions count states taken from the queue for processing. The receive counter counts matches before deduplication, and depth counts send and receive steps in generated paths. A witness gives a shortest trace in this transition model. Everything is in ',
       el('span', { class: 'mono' }, ['src/symbolic/']),
-      ' and covered by unit tests and the four known-answer attack reproductions.',
+      ' and covered by unit tests and four preset outcome checks. Two presets have a secrecy witness. For the paired repaired presets, the checks expect the configured search to exhaust without one.',
     ]),
   );
   d.append(el('p', {}, [

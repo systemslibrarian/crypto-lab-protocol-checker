@@ -23,6 +23,11 @@ In the signed-share preset, signatures cover individual shares. Complete key-exc
 
 The headline result is **Lowe's 1995 attack on Needham-Schroeder Public Key**, rediscovered live: the machine is told the protocol and the goal, never the attack.
 
+The Needham–Schroeder presets assume that public keys are already known. The three
+messages shown correspond to messages 3, 6, and 7 of the original seven-message
+protocol. [Lowe's 1995 paper, p. 132](https://doi.org/10.1016/0020-0190(95)00144-2)
+uses the same restriction, leaving out the four key-distribution messages.
+
 **Security model:** symbolic / perfect-cryptography, bounded sessions, in the ProVerif/Tamarin lineage — *not* a computational (provable-security) analysis. **Not production tooling.**
 
 ## Exhibits
@@ -89,10 +94,10 @@ npm run test:a11y  # axe-core WCAG 2.1 AA gate, both themes (needs a build first
 
 ## Build & Verify
 
-See **[ARCHITECTURE.md](ARCHITECTURE.md)** for a one-page definition of the state transition system, the term algebra, and the attacker's deduction rules.
+See [the symbolic engine](src/symbolic/) for the state transition system, the term algebra, and the attacker's deduction rules.
 
 - **Unit, invariant & KAT tests: 52** (Vitest, colocated `src/**/*.test.ts`), run in CI before every deploy — including randomized property tests for unification soundness, analysis monotonicity, DH-key commutativity, search determinism, and bound-monotonicity, plus engine-derived repair-diagnostic checks.
-- **Spec KATs: 4** — the published known answers, reproduced by *search*, not script (`src/symbolic/search.test.ts`):
+- **Preset outcome checks: 4** — two expected secrecy witnesses and two expected exhaustions of the configured model (`src/symbolic/search.test.ts`):
   1. **Needham-Schroeder Public Key → Lowe's attack found**, matching the five-message prefix of Lowe's six-message interleaving, up to the point the attacker holds `Nb` (Lowe, 1995).
   2. **Needham-Schroeder-Lowe → no attack**, state space fully exhausted.
   3. **Naive Diffie-Hellman → MITM found** (the attacker learns the secret sent under the "shared" key).

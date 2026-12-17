@@ -205,6 +205,21 @@ test('the idle checker claims nothing until it is run', async ({ page }) => {
   expect(scan.violations).toEqual([]);
 });
 
+test('Needham–Schroeder shows the scope of the three-message preset', async ({ page }) => {
+  const scope = page.locator('#ns-model-scope');
+  await expect(scope).toContainText('Public keys are assumed known before this preset starts.');
+  await expect(scope).toContainText('messages 3, 6, and 7 of the original seven-message exchange');
+  await expect(scope.getByRole('link', { name: 'Lowe’s 1995 paper' }))
+    .toHaveAttribute('href', 'https://doi.org/10.1016/0020-0190(95)00144-2');
+  const fix = page.locator('#fix-toggle');
+  await fix.press('Space');
+  await expect(fix).toBeFocused();
+  await expect(scope).toBeVisible();
+  await expect(verdictBox(page)).toContainText('Not run yet');
+  await page.locator('#proto-select').selectOption('dh');
+  await expect(scope).toHaveCount(0);
+});
+
 test('the attack verdict is the verdict the attacker-knowledge panel implies', async ({ page }) => {
   const goal = await goalTerm(page);
   await runSearch(page);
