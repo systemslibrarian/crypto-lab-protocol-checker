@@ -60,7 +60,7 @@ uses the same restriction, leaving out the four key-distribution messages.
 
 **https://systemslibrarian.github.io/crypto-lab-protocol-checker/**
 
-Run the Needham-Schroeder search, read the attack trace, step the knowledge panel to watch the attacker derive `Nb`, then tick the Lowe fix and re-run to watch the attack vanish. Switch to Diffie-Hellman and toggle signatures to see the same story for key exchange.
+Run the Needham-Schroeder search, read the attack trace, step the knowledge panel to watch the attacker derive `Nb`, then tick the Lowe fix and rerun to check whether the configured search for the same secrecy goal exhausts its frontier without finding a witness. Switch to Diffie-Hellman and toggle signatures to see the same story for key exchange.
 
 ## What Can Go Wrong
 
@@ -99,9 +99,9 @@ See [the symbolic engine](src/symbolic/) for the state transition system, the te
 - **Unit, invariant & KAT tests: 52** (Vitest, colocated `src/**/*.test.ts`), run in CI before every deploy — including randomized property tests for unification soundness, analysis monotonicity, DH-key commutativity, search determinism, and bound-monotonicity, plus engine-derived repair-diagnostic checks.
 - **Preset outcome checks: 4** — two expected secrecy witnesses and two expected exhaustions of the configured model (`src/symbolic/search.test.ts`):
   1. **Needham-Schroeder Public Key → Lowe's attack found**, matching the five-message prefix of Lowe's six-message interleaving, up to the point the attacker holds `Nb` (Lowe, 1995).
-  2. **Needham-Schroeder-Lowe → no attack**, state space fully exhausted.
+  2. **Needham-Schroeder-Lowe → configured secrecy frontier exhausted without a witness.**
   3. **Naive Diffie-Hellman → MITM found** (the attacker learns the secret sent under the "shared" key).
-  4. **Signed Diffie-Hellman → no attack**, a substituted share fails signature verification.
+  4. **Signed Diffie-Hellman → configured secrecy frontier exhausted without a witness.** The model's signature check rejects a substituted share.
 - **Accessibility gate:** `@axe-core/playwright` scans the production build for zero WCAG 2.1 A/AA violations in **both** themes, driving the full demo (attack, fix, DH, Kerberos link) so every dynamic region is scanned. The GitHub Pages deploy is blocked on any violation.
 
 ## Performance
