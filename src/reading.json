@@ -1,0 +1,10 @@
+[
+  {
+    "doi": "10.1145/359657.359659",
+    "citation": "Roger M. Needham, Michael D. Schroeder. Using encryption for authentication in large networks of computers. Communications of the ACM 21(12), pp. 993–999, 1978.",
+    "catalogId": "CL18627",
+    "checkedUtc": "2026-12-21",
+    "label": "Authentication protocol construction",
+    "note": "The original Needham–Schroeder authentication-protocol publication."
+  }
+]

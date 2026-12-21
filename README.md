@@ -113,3 +113,13 @@ The search uses deterministic breadth-first order within each configured scenari
 *Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
+
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **Authentication protocol construction.** Roger M. Needham, Michael D. Schroeder. Using encryption for authentication in large networks of computers. Communications of the ACM 21(12), pp. 993–999, 1978. [doi:10.1145/359657.359659](https://doi.org/10.1145/359657.359659). The original Needham–Schroeder authentication-protocol publication.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
