@@ -134,7 +134,7 @@ export function mountApp(root: HTMLElement): void {
   root.innerHTML = '';
   const shell = el('div', { class: 'page-shell' });
 
-  shell.append(hero());
+  shell.append(hero(), challengeCallout());
 
   // WCAG 1.3.1 — the page's primary content needs a main landmark so assistive
   // tech can reach it directly instead of walking the hero first.
@@ -167,6 +167,13 @@ function hero(): HTMLElement {
   ]);
   header.append(main, why);
   return header;
+}
+
+/** The link to the Python Challenge, directly after the hero. */
+function challengeCallout(): HTMLElement {
+  return el('aside', { class: 'challenge-callout', 'aria-label': 'Student challenge' }, [
+    el('a', { href: '#challenge' }, ['🎯 Challenge — write your own attack in Python and measure it →']),
+  ]);
 }
 
 function honestyPanel(): HTMLElement {

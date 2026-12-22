@@ -1,0 +1,271 @@
+{
+  "source": [
+    "L. C. Paulson, Isabelle/HOL src/HOL/Auth/NS_Public_Bad.thy: rules NS1-NS3 and the comment 'THIS IS THE ATTACK!': A sends {NA, A} to a bad agent C under pkC, B's {NA, NB}pkA is relayed to A, NB leaks.",
+    "L. C. Paulson, Isabelle/HOL src/HOL/Auth/NS_Public.thy: rule NS2 sends {NA, NB, Agent B} under pkA (Lowe's repair).",
+    "Tamarin prover examples/classic/NSPK3.spthy and NSLPK3.spthy: message 2 is {'2',ni,nr}pk(I), and {'2',ni,nr,R}pk(I) in the repaired protocol.",
+    "Lowe 1995, doi:10.1016/0020-0190(95)00144-2, and Lowe 1996, doi:10.1007/3-540-61042-1_43 (cited; not opened)."
+  ],
+  "computed_with": "Hand derivation in the page's notation, written out by a short script. The lab's names: A starts a session with the attacker M, B answers; the attacker holds skM. No value comes from the lab's code or the kit's code.",
+  "lab_names": {
+    "initiator": "A",
+    "responder": "B",
+    "attacker": "M",
+    "initiator_nonce": "Na",
+    "responder_nonce": "Nb"
+  },
+  "parse": [
+    {
+      "text": "{Na, A}_pkB",
+      "tree": [
+        "enc",
+        [
+          "pair",
+          [
+            "nonce",
+            "Na"
+          ],
+          [
+            "name",
+            "A"
+          ]
+        ],
+        [
+          "pub",
+          [
+            "name",
+            "B"
+          ]
+        ]
+      ]
+    },
+    {
+      "text": "{Na, Nb, B}_pkA",
+      "tree": [
+        "enc",
+        [
+          "pair",
+          [
+            "nonce",
+            "Na"
+          ],
+          [
+            "pair",
+            [
+              "nonce",
+              "Nb"
+            ],
+            [
+              "name",
+              "B"
+            ]
+          ]
+        ],
+        [
+          "pub",
+          [
+            "name",
+            "A"
+          ]
+        ]
+      ]
+    },
+    {
+      "text": " { Nb } _ pkM ",
+      "tree": [
+        "enc",
+        [
+          "nonce",
+          "Nb"
+        ],
+        [
+          "pub",
+          [
+            "name",
+            "M"
+          ]
+        ]
+      ]
+    },
+    {
+      "text": "[Nb]_skB",
+      "tree": [
+        "sig",
+        [
+          "nonce",
+          "Nb"
+        ],
+        [
+          "name",
+          "B"
+        ]
+      ]
+    },
+    {
+      "text": "{?na, Nb}_pk?I",
+      "tree": [
+        "enc",
+        [
+          "pair",
+          [
+            "var",
+            "na"
+          ],
+          [
+            "nonce",
+            "Nb"
+          ]
+        ],
+        [
+          "pub",
+          [
+            "var",
+            "I",
+            "name"
+          ]
+        ]
+      ]
+    },
+    {
+      "text": "skM",
+      "tree": [
+        "priv",
+        [
+          "name",
+          "M"
+        ]
+      ]
+    },
+    {
+      "text": "{{Na}_pkA, M}_pkB",
+      "tree": [
+        "enc",
+        [
+          "pair",
+          [
+            "enc",
+            [
+              "nonce",
+              "Na"
+            ],
+            [
+              "pub",
+              [
+                "name",
+                "A"
+              ]
+            ]
+          ],
+          [
+            "name",
+            "M"
+          ]
+        ],
+        [
+          "pub",
+          [
+            "name",
+            "B"
+          ]
+        ]
+      ]
+    }
+  ],
+  "lowe_attack": {
+    "deliveries": [
+      "B: {Na, A}_pkB",
+      "A: {Na, Nb}_pkA"
+    ],
+    "wire": [
+      "A -> M : {Na, A}_pkM",
+      "M -> B : {Na, A}_pkB",
+      "B -> M : {Na, Nb}_pkA",
+      "M -> A : {Na, Nb}_pkA",
+      "A -> M : {Nb}_pkM"
+    ],
+    "legal": true,
+    "secret": true,
+    "deceived": true,
+    "responder_peer": "A",
+    "repaired_refuses_delivery": 2,
+    "why": "M opens {Na, A}_pkM with skM and encrypts Na, A again for B. B answers A with {Na, Nb}_pkA; M forwards it whole. A sees its own Na and answers its chosen peer M with {Nb}_pkM, which M opens. On the repaired protocol B answers {Na, Nb, B}_pkA, so M holds no {Na, Nb}_pkA and cannot build it without Nb."
+  },
+  "open_session": {
+    "deliveries": [
+      "B: {Na, M}_pkB",
+      "A: {Na, Nb}_pkA"
+    ],
+    "legal": true,
+    "secret": true,
+    "deceived": false,
+    "responder_peer": "M",
+    "why": "B answers M with {Na, Nb}_pkM, which M opens: M learns Nb, but B chose to talk to M."
+  },
+  "no_relay": {
+    "deliveries": [
+      "B: {Na, A}_pkB"
+    ],
+    "legal": true,
+    "secret": false,
+    "deceived": true,
+    "why": "B's answer {Na, Nb}_pkA stays closed: only A holds skA."
+  },
+  "repaired_message_2": {
+    "responder_sends": "{?na, Nb, B}_pk?I",
+    "initiator_expects": "{Na, ?nb, M}_pkA"
+  },
+  "repairs": [
+    {
+      "fields": [
+        "?na",
+        "Nb"
+      ],
+      "attack": true,
+      "why": "the original message 2: Lowe's relay works"
+    },
+    {
+      "fields": [
+        "?na",
+        "Nb",
+        "B"
+      ],
+      "attack": false,
+      "why": "Lowe's repair (Paulson NS_Public NS2, Tamarin NSLPK3): A expects M in the third field, the relayed reply names B, and M cannot build {Na, Nb, M}_pkA without Nb"
+    },
+    {
+      "fields": [
+        "?na",
+        "Nb",
+        "?I"
+      ],
+      "attack": true,
+      "why": "B writes the partner it believes in, A; A checks for its own name A, so the relay still matches"
+    },
+    {
+      "fields": [
+        "?na",
+        "Nb",
+        "pk?I"
+      ],
+      "attack": true,
+      "why": "the relayed reply carries pkA, which is what A checks"
+    },
+    {
+      "fields": [
+        "?na",
+        "Nb",
+        "pkB"
+      ],
+      "attack": false,
+      "why": "A expects pkM; the relayed reply carries pkB"
+    },
+    {
+      "fields": [
+        "?na",
+        "Nb",
+        "[Nb]_skB"
+      ],
+      "attack": false,
+      "why": "A expects a signature by its peer M; the relayed reply is signed by B, and M cannot sign Nb without knowing Nb"
+    }
+  ]
+}

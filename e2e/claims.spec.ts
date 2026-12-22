@@ -757,7 +757,7 @@ test('the completed search count stays accurate while its result is revealed', a
   const time = new Date('2026-01-01T00:00:00Z');
   await page.clock.install({ time });
   await page.clock.pauseAt(new Date(time.getTime() + 500));
-  const announcement = page.getByRole('status');
+  const announcement = page.locator('main').getByRole('status');
   const liveRegion = await announcement.elementHandle();
   expect(liveRegion).not.toBeNull();
   await page.locator('#run-btn').press('Enter');

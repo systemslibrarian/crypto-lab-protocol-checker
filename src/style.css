@@ -1007,3 +1007,76 @@ input:focus-visible,
 #further-reading ul { padding-left: 1.25rem; list-style: disc; }
 #further-reading li + li { margin-top: 0.9rem; }
 #further-reading a { color: var(--text); text-decoration: underline; text-underline-offset: 0.12em; }
+
+/* ---- Student Challenge (the shared panel brings its own stylesheet) ------ */
+
+.challenge-callout {
+  margin: 0 0 4px;
+  background-color: var(--accent-tint);
+}
+.challenge-callout a {
+  font-weight: 700;
+}
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours.
+     The lab's --surface-2, --ok-tint and --neutral-tint are translucent, so the
+     panel gets the solid panel colours instead. */
+  --student-accent: var(--accent);
+  --student-accent-hover: var(--accent);
+  --student-accent-ink: var(--accent-ink);
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--panel-2);
+  --student-surface: var(--panel);
+  --student-surface-2: var(--panel-2);
+  --student-surface-3: var(--border);
+  --student-border: var(--border);
+  --student-border-strong: var(--border-strong);
+  --student-text: var(--text);
+  --student-text-dim: var(--text-dim);
+  --student-text-muted: var(--text-dim);
+  --student-neutral: var(--neutral);
+  --student-neutral-bg: var(--panel-2);
+  --student-ok: var(--ok);
+  --student-ok-bg: var(--panel-2);
+  --student-ok-ink: var(--ok-text);
+  --student-warning: var(--neutral);
+  --student-warning-bg: var(--panel-2);
+  --student-alarm: var(--alarm);
+  --student-alarm-bg: var(--alarm-tint);
+  --student-alarm-ink: var(--alarm-text);
+  --student-mono: var(--mono);
+  --student-display: var(--sans);
+  box-sizing: border-box;
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto 1.5rem;
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--panel);
+  box-shadow: var(--shadow);
+  /* Clears the sticky Crypto Lab bar when a link scrolls to the panel. */
+  scroll-margin-top: 5rem;
+}
+/* The lab's own select and .field rules are written for its protocol picker. */
+#challenge select {
+  min-width: 0;
+}
+#challenge .field {
+  overflow-x: visible;
+}
+#challenge pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
+#challenge .student-query code {
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 0;
+}
+#challenge,
+#challenge :is(#student-code, input, select, pre, code) {
+  font-variant-ligatures: none;
+}

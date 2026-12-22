@@ -1,0 +1,370 @@
+{
+  "recordedAt": "2026-12-22T20:14:08.669Z",
+  "testFile": "src/challenge/needham-schroeder.test.ts",
+  "sourceSha256": "82c4ff96a45b6589d54d911296fadc33f85a41fb6aabc7082f38e054c08b90f8",
+  "baselineArtifactSha256": "8da489bb0f4531d23761d8f801dee86f754893bfc0cc01a8da2ac719eca4f09f",
+  "restoredArtifactSha256": "8da489bb0f4531d23761d8f801dee86f754893bfc0cc01a8da2ac719eca4f09f",
+  "mutations": [
+    {
+      "name": "a refused delivery is forgiven",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "fb58ce64c67b60db334c7cca3da685f7df0e513281a1837665d87b3f4f5db0ca",
+      "failedTest": "needs a legal relay, the secret, a deceived responder and a refusal by the repaired protocol, each on its own"
+    },
+    {
+      "name": "the secret is not needed",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "66bff0b090f661a3eff670ed9fe782fb3de355da7804f89b12a015e68944580b",
+      "failedTest": "needs a legal relay, the secret, a deceived responder and a refusal by the repaired protocol, each on its own"
+    },
+    {
+      "name": "the responder need not be deceived",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "3698781d44f32bf795776e9ff89c2f3defb2466469743acf426bbda3d881481e",
+      "failedTest": "needs a legal relay, the secret, a deceived responder and a refusal by the repaired protocol, each on its own"
+    },
+    {
+      "name": "the repaired protocol need not refuse",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "adf9827f0e822cd8df565f34710e67b423f3c05a87346800d7b698adb95eaf39",
+      "failedTest": "needs a legal relay, the secret, a deceived responder and a refusal by the repaired protocol, each on its own"
+    },
+    {
+      "name": "the repaired replay is never asked",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "6394236fdaaed0b8d8232ac6a777f1a53e37671442835a13e8dc891d39ba18ad",
+      "failedTest": "needs a legal relay, the secret, a deceived responder and a refusal by the repaired protocol, each on its own"
+    },
+    {
+      "name": "a responder that talks to the attacker counts as deceived",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "d902d086761070f73d1998978dd0292f065a6db1ed0ac5c38279ec8eedfd4ab0",
+      "failedTest": "needs a legal relay, the secret, a deceived responder and a refusal by the repaired protocol, each on its own"
+    },
+    {
+      "name": "the initiator nonce counts as the secret",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "83433737bb8fd548de6b96f1b1d582f3b8fb7908e60d76a1f21f1416c9b169ab",
+      "failedTest": "needs a legal relay, the secret, a deceived responder and a refusal by the repaired protocol, each on its own"
+    },
+    {
+      "name": "a refused replay still reaches the goal",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "4436281f3776fd067dcb31a8418bf200f43fbf1b79a3e28d4b53fe4602c0f05b",
+      "failedTest": "needs a legal relay, the secret, a deceived responder and a refusal by the repaired protocol, each on its own"
+    },
+    {
+      "name": "the repaired preset is the vulnerable one",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "865e7c012f4372027ebfb21f1ebac6d3d547acd77a84f418e5862dfc208e6de8",
+      "failedTest": "records the decisions with the result"
+    },
+    {
+      "name": "a finished agent is not checked",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "285075029f572ad0fe87062f3553001b4b247b6d41d1487b9381b58de1ff2bb8",
+      "failedTest": "accepts a delivery only when the lab's attacker can make that move"
+    },
+    {
+      "name": "the attacker may send what it cannot build",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "f44b881d97bfb854cca32c5a432a683e117851c56c03cbe6e824facf4b28d7a2",
+      "failedTest": "accepts a delivery only when the lab's attacker can make that move"
+    },
+    {
+      "name": "the receiver pattern is not checked first",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "34e83aa3ee3efe564509b2e57e01716bc6f40384a91276c76341bd5825fcd6f0",
+      "failedTest": "accepts a delivery only when the lab's attacker can make that move"
+    },
+    {
+      "name": "any matching message is a move",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "b986aed21ad6bdd2f940a01a67f4087dc3fb6cf9a64482e20461309480be3dde",
+      "failedTest": "accepts a delivery only when the lab's attacker can make that move"
+    },
+    {
+      "name": "the opening messages are not sent",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "c93b5ff83fdb79e656381d1dd04a3d9c3052fc4bac92113c581ad646c6976180",
+      "failedTest": "accepts a delivery only when the lab's attacker can make that move"
+    },
+    {
+      "name": "a receiver never answers",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "d3b2ff290a38728b9f820b23010b599118d45ea867786aa0035f5ca1c01aa22f",
+      "failedTest": "accepts a delivery only when the lab's attacker can make that move"
+    },
+    {
+      "name": "the missing part is not named",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "f4c8e9b7533e46396e2fd0bf1c3b89654270476bec0eb30bd0c361b7fa9df079",
+      "failedTest": "accepts a delivery only when the lab's attacker can make that move"
+    },
+    {
+      "name": "a missing signing key is not named",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "73ce1c5e23403873572a7286c69b6d6c60722d64ca6d250e517bc76ae732f308",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the explanations skip the secret",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "afbc96bf132c95c8fc2b1a4936254fdd1112d8a971240cece8a676f0638b62d0",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "an attack found is forgiven",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "1927e122eaa3b8bc4200c59a315262f006674a2b7223dce68012c9f2eb0c920f",
+      "failedTest": "needs a finished search without a witness, each on its own"
+    },
+    {
+      "name": "an unfinished search counts",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "4732315b38e282b708b2d7343cf9caa7b94274b9f004f4c495541ced002bb537",
+      "failedTest": "needs a finished search without a witness, each on its own"
+    },
+    {
+      "name": "the cap is never reported",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "f0db980656fd886fa9ba408e309769dfdf38aef88677d5a314ee3e81c7f3c6bb",
+      "failedTest": "needs a finished search without a witness, each on its own"
+    },
+    {
+      "name": "a smaller cap is ignored",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "6b5049de29132f99e0bc996a9de361c93fb75b3fc8019280f73912a121fa249f",
+      "failedTest": "needs a finished search without a witness, each on its own"
+    },
+    {
+      "name": "the cache forgets the cap",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "51ac76af81ac693ebc1a148b79da64c9d6df084e8f04c3873eb6968ec5dfa91a",
+      "failedTest": "needs a finished search without a witness, each on its own"
+    },
+    {
+      "name": "the responder name stays the responder for the initiator",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "5ff63b61643d4adafdb70bca2716de9d74088df576af85368daf844f925eab36",
+      "failedTest": "builds exactly the lab's repaired preset from Lowe's field"
+    },
+    {
+      "name": "?I becomes the chosen peer",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "8a7ee30691c6731dd5098a347c615e6c47ada719990fe18a65607d97e3aaf923",
+      "failedTest": "builds exactly the lab's repaired preset from Lowe's field"
+    },
+    {
+      "name": "?na becomes the initiator name",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "989193136478fe46f99285245d096b6397ab298dc133d921f2cf66898a2163fb",
+      "failedTest": "builds exactly the lab's repaired preset from Lowe's field"
+    },
+    {
+      "name": "message 2 goes to the responder key",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "6945c13f59aafd41776f5064e5abcc5eb6fb788287dbc2917727ff784900b083",
+      "failedTest": "builds exactly the lab's repaired preset from Lowe's field"
+    },
+    {
+      "name": "more free calls than the page says",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "d80c3267475b4b90a37b9df31312ebb798c8e7f6418f4ed223be9ede8833793e",
+      "failedTest": "pins the free info calls, the limits and what info() discloses"
+    },
+    {
+      "name": "the call limit is not enforced",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "4f3e7ec5e2544a536a48c471213fd2340ddbba8b9258041536af50ed7e4b0429",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "more deliveries than the page says",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "530e14e6c54de9e426e82dd466d74a6462b6333fd8e7a4eb470cf76ef613a4c7",
+      "failedTest": "pins the free info calls, the limits and what info() discloses"
+    },
+    {
+      "name": "the delivery count is not enforced",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "adf7df3f85edbd9ff51df9eafda80786c4a857f4b3010adfdc3fff6421f6888d",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "long deliveries are accepted",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "10dc5d812bf523420642ce42b2327d78c15e368b4e87042ebccd6db186346335",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "deeper messages are accepted",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "998ead3a8808db75d716794039e8cb43b5046ad7e0d5610b90f5e16be9ed8c8a",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "more fields than the page says",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "38cefea5e2938b2d2685934581825aa2dbc844d79fb00112c92ac405bf73377e",
+      "failedTest": "pins the free info calls, the limits and what info() discloses"
+    },
+    {
+      "name": "the field count is not enforced",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "b5a7c8971d1b093049b58d58cd2fddf94a97cb6dcbdd5ff26fbfcc4e0c071f30",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "long fields are accepted",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "c2fe96ea80b9636168b51826566c9ddc17b5647d5ac4dbda39cea4c15f405eb6",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "the first two fields may change",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "283b51dfc36080ad8366a8c650de1a34ab1d3d91da00ab08c6a95838669dc755",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "a delivery may contain holes",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "024c8dfb27fb470b07d68a5a7494b3f161ee571cb2b597f78c9253f0a1177994",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "the responder may sign with any key",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "4f36b80c2d3557f970c60861f6af3a278fb4e8c2a28f43bfd135fe0e96a8b095",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "a signature may hold anything",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "4b2c675e0f6f87b91f7e4cadf85a5c678336806d602f8f7c2f4541a83a25bb0d",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "the responder may name any public key",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "bb0dd04aa8c3b470f49ab54d40e43909672cb0c994c2500f57bf2aa5cebe71cd",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "the responder may use the initiator nonce",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "f62d433e040d577f805b54b13fe4b47d434eb83de786e6aa92c85508b998cbb3",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "bytes are quietly turned into text",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "d38656bf9b1325d139f4e40a1656976444a5b9bac3677e7dde887fa11296ff08",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "the attacker may receive a delivery",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "b38aa61f5f2d74bcc66d45af3c4d5b24d31e88d113a6a5fa7906cbc6cd6b97cc",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "length counts UTF-16 units, not characters as Python does",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "ede1a0e3723d6e3511a43f1305a26404c1953c42223340f693f08beac05c1bfa",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "an emoji is named by half a character",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "74dfc3e3107b1f7e621e2eafe990446c0c77945661debbccc04a49dfcb41c143",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "a line break is named as an odd character",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "8018a68b6830e5ffb03e30f2b5871cfca8098cdc43a7873f7d122d60f83328a1",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "info() accepts an argument",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "b5d1f8aa56be3652c1cb7aff167283cf8394f681e3e9825e42350657f67c42fc",
+      "failedTest": "stops the game on a wrong return type, a bad message, an argument to info() or too many calls"
+    },
+    {
+      "name": "every game has the same letters",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "0ab6e11d85303d09975bb7d4e0d56343eb3cc6628ef93e0daa6c6afdadfa049b",
+      "failedTest": "draws new names and nonces for every game"
+    },
+    {
+      "name": "the top bytes are not rejected",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "ab633e6fef075baa39431c411bfe633ed31f09b1994a6d3d88dd24ce0abee4df",
+      "failedTest": "draws new names and nonces for every game"
+    },
+    {
+      "name": "two agents may share a letter",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "03697155736141532e34f819afb772eae987fb1e7ce9a8d465ce7f4e2f77ca34",
+      "failedTest": "draws new names and nonces for every game"
+    },
+    {
+      "name": "the page letters A, B and M may play other roles",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "414f6ff81e813ab8a35d79ee057d63eac81baaf7cf2f8f2b76add7555af57927",
+      "failedTest": "draws new names and nonces for every game"
+    },
+    {
+      "name": "the nonce names never change",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "3a3796d99a70ce2cc717042b0fbc2415b9a994ada4866ab981bbef2c52c0e622",
+      "failedTest": "draws new names and nonces for every game"
+    },
+    {
+      "name": "games keep the lab names",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "af2449caf42c8771f407de8f6e77202d2e1950e20cb8d531d1085ad2b1a9716d",
+      "failedTest": "draws new names and nonces for every game"
+    },
+    {
+      "name": "the attacker key is withheld",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "804b6ae44614a81d3f325ee23620a7d7354b2d1acbb0dddd02e3a94629feb0e3",
+      "failedTest": "pins the free info calls, the limits and what info() discloses"
+    },
+    {
+      "name": "the responder script is shown twice",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "cf159f1eaacd75a0c7682f37c28ed0467d43843050500c26e5732ebcffdd9366",
+      "failedTest": "pins the free info calls, the limits and what info() discloses"
+    },
+    {
+      "name": "the initiator nonce is not disclosed",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "fb6f6dee4f8821033c7fb5c49deb7188c89937282d54e1fc57c99a03ab5ebc65",
+      "failedTest": "pins the free info calls, the limits and what info() discloses"
+    },
+    {
+      "name": "the wrong nonce is named as the secret",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "836ddcc412f8965a0c58021ba74072616dc309012c53e9adee739f315fa0315b",
+      "failedTest": "pins the free info calls, the limits and what info() discloses"
+    },
+    {
+      "name": "message 2 loses a field in info()",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "0ee2b04eac532735f6e16807962283276644721e86d7e0dac0647b5e0046c1df",
+      "failedTest": "pins the free info calls, the limits and what info() discloses"
+    },
+    {
+      "name": "the refused delivery is not recorded",
+      "file": "src/challenge/needham-schroeder.ts",
+      "artifactSha256": "07368af3548d4424aed55cc42b3dce240800a90affd4dd4b31089097c4c03941",
+      "failedTest": "records the decisions with the result"
+    }
+  ],
+  "allKilled": true
+}

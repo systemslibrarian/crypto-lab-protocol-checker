@@ -23,6 +23,8 @@ In the signed-share preset, signatures cover individual shares. Complete key-exc
 
 The headline result is **Lowe's 1995 attack on Needham-Schroeder Public Key**, rediscovered live: the machine is told the protocol and the goal, never the attack.
 
+The **Challenge** at the end of the page turns this around: you write Lowe's attack yourself in Python, as a list of messages that the lab's attacker rules must accept, and then you add the field to message 2 that makes the lab's own search find no attack within its cap.
+
 The Needham–Schroeder presets assume that public keys are already known. The three
 messages shown correspond to messages 3, 6, and 7 of the original seven-message
 protocol. [Lowe's 1995 paper, p. 132](https://doi.org/10.1016/0020-0190(95)00144-2)
@@ -49,6 +51,17 @@ uses the same restriction, leaving out the four key-distribution messages.
 7. **Visible search work.** Before Run, the scenario shows the configured role-instance count and expansion cap. The status counts states taken from the queue, matching receive candidates before deduplication, and the maximum depth of generated paths, measured in send and receive steps.
 8. **The protocol library.** Needham-Schroeder PK (attack), Needham-Schroeder-Lowe (configured secrecy search exhausted without a witness), Naive Diffie-Hellman (MITM found), Signed Diffie-Hellman (secrecy goal in the bounded model), and a toy Kerberos entry that links to the sibling **crypto-lab-kerberos** lab rather than rebuilding it.
 9. **The honesty panel.** The checker assumes perfect cryptography. An exhausted frontier supports a result for the chosen secrecy goal and finite session model. A nonempty frontier at the state cap leaves that goal inconclusive. It links the side-channel and implementation labs whose attacks it structurally cannot see.
+10. **The Challenge.** Two Python exercises on the Needham-Schroeder preset: write the attacker's deliveries for Lowe's relay, then repair message 2 and let the search confirm that no attack remains within the cap. See **Challenge** below.
+
+## Challenge: Lowe's relay and Lowe's repair, in Python
+
+The panel at the end of the page runs your Python program in the browser against fresh games. Every game gives the three agents new one-letter names (never A, B or M, which the exhibits above use for fixed roles) and the two nonces new names, so a program must read them with `oracle.info()`. The game translates your messages back to the lab's own names and judges them with the lab's own code: `produce`, `canSynth`, `closureSet` and `unify` from `src/symbolic/intruder.ts` and `unify.ts`, and `runSearch` from `search.ts`, on the presets from `protocol.ts`. The game is in `src/challenge/needham-schroeder.ts`.
+
+- **What your program receives.** `oracle.info()` (free, at most 8 calls) returns the agents' names (`initiator`, `responder`, `attacker`), the two nonce names, both agents' steps (`initiator_script`, `responder_script`), what the attacker knows at the start (names, public keys, its own private key), the goal and `message_2_fields`.
+- **Exercise 1, Lowe's attack.** `def build_input(oracle) -> list[str]` returns up to 8 deliveries such as `"T: {Nq_3f0a, Q}_pkT"` (receiver, colon, message in the page's notation). Honest agents send as soon as they can. You win when every delivery is a move that the lab's attacker can make (`produce` offers exactly that message), the attacker can then derive the responder's nonce, the responder believes that it is talking to an honest agent (the preset's guard), and the same deliveries fail against the Needham-Schroeder-Lowe preset.
+- **Exercise 2, Lowe's repair.** `def build_input(oracle) -> list[str]` returns the fields of message 2: `?na`, the responder's nonce, then up to 3 added fields (`?na`, `?I`, the responder's name or nonce, `pk` of the responder or of `?I`, or one of these signed by the responder). The initiator checks the same fields from its own side. You win when `runSearch` on that protocol empties its frontier within 60,000 states without a witness. The fields `?na, Nb, B` build exactly the lab's Needham-Schroeder-Lowe preset. One search answers every game with the same message 2, because renaming the agents changes nothing for the search. A finite search is not a proof.
+- **Predicted results.** The worked answers win 10 of 10 games. The starters win none: the attack starter returns no deliveries, and the repair starter returns the original message 2, where the search finds Lowe's trace. The controls win none: opening the attacker's own session with the responder leaks the nonce but deceives no one, and adding `?I` leaves the relayed answer valid for the initiator. A program that adds one of the six plain fields at random wins about one game in three.
+- **The kit.** `python/` holds the same games for your own computer (`python3 run_game.py starters/lowe_attack.py`), with an independent Python version of the attacker rules and the search, starters, worked answers, and tests against `python/fixtures/needham-schroeder.json`. That fixture is written by hand from Paulson's Isabelle theories `NS_Public_Bad.thy` and `NS_Public.thy` and Tamarin's `NSPK3.spthy` and `NSLPK3.spthy`.
 
 ## When to Use It
 
@@ -96,12 +109,13 @@ npm run test:a11y  # axe-core WCAG 2.1 AA gate, both themes (needs a build first
 
 See [the symbolic engine](src/symbolic/) for the state transition system, the term algebra, and the attacker's deduction rules.
 
-- **Unit, invariant & KAT tests: 52** (Vitest, colocated `src/**/*.test.ts`), run in CI before every deploy — including randomized property tests for unification soundness, analysis monotonicity, DH-key commutativity, search determinism, and bound-monotonicity, plus engine-derived repair-diagnostic checks.
+- **Unit, invariant & KAT tests: 66** (Vitest, colocated `src/**/*.test.ts`, 12 of them for the Challenge game in `src/challenge/needham-schroeder.test.ts`), run in CI before every deploy — including randomized property tests for unification soundness, analysis monotonicity, DH-key commutativity, search determinism, and bound-monotonicity, plus engine-derived repair-diagnostic checks.
 - **Preset outcome checks: 4** — two expected secrecy witnesses and two expected exhaustions of the configured model (`src/symbolic/search.test.ts`):
   1. **Needham-Schroeder Public Key → Lowe's attack found**, matching the five-message prefix of Lowe's six-message interleaving, up to the point the attacker holds `Nb` (Lowe, 1995).
   2. **Needham-Schroeder-Lowe → configured secrecy frontier exhausted without a witness.**
   3. **Naive Diffie-Hellman → MITM found** (the attacker learns the secret sent under the "shared" key).
   4. **Signed Diffie-Hellman → configured secrecy frontier exhausted without a witness.** The model's signature check rejects a substituted share.
+- **Challenge checks:** 11 Python kit tests (`npm run test:python`, part of `npm test`), 15 browser tests in `e2e/challenge.spec.ts` (part of `npm run test:a11y`), and 60 deliberate mistakes in `scripts/challenge-mutations.mjs` that the unit tests must catch (`npm run test:challenge-mutations`).
 - **Accessibility gate:** `@axe-core/playwright` scans the production build for zero WCAG 2.1 A/AA violations in **both** themes, driving the full demo (attack, fix, DH, Kerberos link) so every dynamic region is scanned. The GitHub Pages deploy is blocked on any violation.
 
 ## Performance
