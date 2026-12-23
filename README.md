@@ -99,12 +99,6 @@ npm run preview    # serve the production build on :4317
 npm run test:a11y  # axe-core WCAG 2.1 AA gate, both themes (needs a build first)
 ```
 
-## Related Demos
-
-- [crypto-lab-diffie-hellman-mitm](https://systemslibrarian.github.io/crypto-lab-diffie-hellman-mitm/) — the DH man-in-the-middle, broken by hand; here a machine finds it.
-- [crypto-lab-kerberos](https://systemslibrarian.github.io/crypto-lab-kerberos/) — carries a hand-built Lowe-style reflection panel.
-- [crypto-lab-padding-oracle](https://systemslibrarian.github.io/crypto-lab-padding-oracle/) · [crypto-lab-timing-oracle](https://systemslibrarian.github.io/crypto-lab-timing-oracle/) — attacks this symbolic model structurally cannot see.
-
 ## Build & Verify
 
 See [the symbolic engine](src/symbolic/) for the state transition system, the term algebra, and the attacker's deduction rules.
@@ -132,8 +126,29 @@ The search uses deterministic breadth-first order within each configured scenari
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
 - **Authentication protocol construction.** Roger M. Needham, Michael D. Schroeder. Using encryption for authentication in large networks of computers. Communications of the ACM 21(12), pp. 993–999, 1978. [doi:10.1145/359657.359659](https://doi.org/10.1145/359657.359659). The original Needham–Schroeder authentication-protocol publication.
+- **Dolev–Yao attacker model.** Danny Dolev, Andrew C. Yao. On the security of public key protocols. IEEE Transactions on Information Theory 29(2), pp. 198–208, 1983. [doi:10.1109/tit.1983.1056650](https://doi.org/10.1109/tit.1983.1056650). Formulates models in which an active saboteur can impersonate another user or alter the messages sent, and gives algorithms for determining protocol security in them: the attacker that this checker’s intruder rules implement.
+- **Lowe’s attack on Needham-Schroeder.** Gavin Lowe. An attack on the Needham-Schroeder public-key authentication protocol. Information Processing Letters 56(3), pp. 131–133, 1995. [doi:10.1016/0020-0190(95)00144-2](https://doi.org/10.1016/0020-0190(95)00144-2). Gives an attack on the Needham-Schroeder public-key authentication protocol: the relay that Exhibit 3 rediscovers by search and that the Challenge’s first exercise asks you to write.
+- **Lowe’s attack and fix, with FDR.** Gavin Lowe. Breaking and fixing the Needham-Schroeder public-key protocol using FDR. Tools and Algorithms for the Construction and Analysis of Systems (TACAS 1996), Lecture Notes in Computer Science, pp. 147–166, 1996. [doi:10.1007/3-540-61042-1_43](https://doi.org/10.1007/3-540-61042-1_43). Breaks the Needham-Schroeder public-key protocol and fixes it, using FDR: read it with Exhibit 5, where the lab’s own search checks the repaired protocol, and with the Challenge’s second exercise.
+- **Design principles for protocols.** Martín Abadi, Roger M. Needham. Prudent engineering practice for cryptographic protocols. IEEE Symposium on Security and Privacy, pp. 122–136, 1994. [doi:10.1109/risp.1994.296587](https://doi.org/10.1109/risp.1994.296587). Informal principles for designing cryptographic protocols that would have avoided a considerable number of published errors, shown on examples from the literature: background for the repair, which makes message 2 name the responder.
+- **Authenticated key exchange.** Whitfield Diffie, Paul C. van Oorschot, Michael J. Wiener. Authentication and authenticated key exchanges. Designs, Codes and Cryptography 2(2), pp. 107–125, 1992. [doi:10.1007/bf00124891](https://doi.org/10.1007/bf00124891). Treats authentication and authenticated key exchange: the problem behind the two Diffie-Hellman presets, where the search finds a man in the middle in the naive exchange and none within its bound once each share is signed.
+- **Bounded-process protocol analysis.** Jonathan K. Millen, Vitaly Shmatikov. Constraint solving for bounded-process cryptographic protocol analysis. Proceedings of the 8th ACM Conference on Computer and Communications Security (CCS 2001), pp. 166–175, 2001. [doi:10.1145/501983.502007](https://doi.org/10.1145/501983.502007). Solves the reachability problem for cryptographic protocols with a bounded number of processes and non-atomic keys by a simple constraint satisfaction procedure: another route to the question this checker answers by searching states up to a cap.
+- **Cryptographically sound proof of the repair.** Michael Backes, Birgit Pfitzmann. A cryptographically sound security proof of the Needham-Schroeder-Lowe public-key protocol. FST TCS 2003: Foundations of Software Technology and Theoretical Computer Science, Lecture Notes in Computer Science, pp. 1–12, 2003. [doi:10.1007/978-3-540-24597-1_1](https://doi.org/10.1007/978-3-540-24597-1_1). Gives a cryptographically sound security proof of the Needham-Schroeder-Lowe protocol, the repaired protocol of Exhibit 5: a proof, where this lab offers a bounded search that assumes perfect cryptography.
 
 <!-- END GENERATED FURTHER READING -->
 
-The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [DH MITM](https://systemslibrarian.github.io/crypto-lab-diffie-hellman-mitm/)
+- [Kerberos v5](https://systemslibrarian.github.io/crypto-lab-kerberos/)
+- [AKE Ladder](https://systemslibrarian.github.io/crypto-lab-ake-ladder/)
+- [Padding Oracle](https://systemslibrarian.github.io/crypto-lab-padding-oracle/)
+- [Timing Oracle](https://systemslibrarian.github.io/crypto-lab-timing-oracle/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+The page and these two lists share `src/reading.json` and `src/related.json`. Run `npm run reading:write` after editing either; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.

@@ -1007,6 +1007,11 @@ input:focus-visible,
 #further-reading ul { padding-left: 1.25rem; list-style: disc; }
 #further-reading li + li { margin-top: 0.9rem; }
 #further-reading a { color: var(--text); text-decoration: underline; text-underline-offset: 0.12em; }
+/* Related demos: the generated block after Further reading, in the same column. */
+.related-demos { box-sizing: border-box; width: calc(100% - 2rem); max-width: 1100px; margin: 0 auto 1.5rem; }
+.related-demos h2 { margin: 0 0 0.5rem; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.related-demos a { color: var(--accent); }
 
 /* ---- Student Challenge (the shared panel brings its own stylesheet) ------ */
 

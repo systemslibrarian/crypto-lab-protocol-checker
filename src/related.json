@@ -1,0 +1,7 @@
+[
+  { "id": "diffie-hellman-mitm", "title": "DH MITM" },
+  { "id": "kerberos", "title": "Kerberos v5" },
+  { "id": "ake-ladder", "title": "AKE Ladder" },
+  { "id": "padding-oracle", "title": "Padding Oracle" },
+  { "id": "timing-oracle", "title": "Timing Oracle" }
+]

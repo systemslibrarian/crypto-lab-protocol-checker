@@ -161,22 +161,37 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Construction specifications and implementation references for the components named below.</p>
-    <ul>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
       <li><strong>Authentication protocol construction.</strong> Roger M. Needham, Michael D. Schroeder. Using encryption for authentication in large networks of computers. Communications of the ACM 21(12), pp. 993–999, 1978. <a href="https://doi.org/10.1145/359657.359659" target="_blank" rel="noopener noreferrer">doi:10.1145/359657.359659</a>. The original Needham–Schroeder authentication-protocol publication.</li>
+      <li><strong>Dolev–Yao attacker model.</strong> Danny Dolev, Andrew C. Yao. On the security of public key protocols. IEEE Transactions on Information Theory 29(2), pp. 198–208, 1983. <a href="https://doi.org/10.1109/tit.1983.1056650" target="_blank" rel="noopener noreferrer">doi:10.1109/tit.1983.1056650</a>. Formulates models in which an active saboteur can impersonate another user or alter the messages sent, and gives algorithms for determining protocol security in them: the attacker that this checker’s intruder rules implement.</li>
+      <li><strong>Lowe’s attack on Needham-Schroeder.</strong> Gavin Lowe. An attack on the Needham-Schroeder public-key authentication protocol. Information Processing Letters 56(3), pp. 131–133, 1995. <a href="https://doi.org/10.1016/0020-0190(95)00144-2" target="_blank" rel="noopener noreferrer">doi:10.1016/0020-0190(95)00144-2</a>. Gives an attack on the Needham-Schroeder public-key authentication protocol: the relay that Exhibit 3 rediscovers by search and that the Challenge’s first exercise asks you to write.</li>
+      <li><strong>Lowe’s attack and fix, with FDR.</strong> Gavin Lowe. Breaking and fixing the Needham-Schroeder public-key protocol using FDR. Tools and Algorithms for the Construction and Analysis of Systems (TACAS 1996), Lecture Notes in Computer Science, pp. 147–166, 1996. <a href="https://doi.org/10.1007/3-540-61042-1_43" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-61042-1_43</a>. Breaks the Needham-Schroeder public-key protocol and fixes it, using FDR: read it with Exhibit 5, where the lab’s own search checks the repaired protocol, and with the Challenge’s second exercise.</li>
+      <li><strong>Design principles for protocols.</strong> Martín Abadi, Roger M. Needham. Prudent engineering practice for cryptographic protocols. IEEE Symposium on Security and Privacy, pp. 122–136, 1994. <a href="https://doi.org/10.1109/risp.1994.296587" target="_blank" rel="noopener noreferrer">doi:10.1109/risp.1994.296587</a>. Informal principles for designing cryptographic protocols that would have avoided a considerable number of published errors, shown on examples from the literature: background for the repair, which makes message 2 name the responder.</li>
+      <li><strong>Authenticated key exchange.</strong> Whitfield Diffie, Paul C. van Oorschot, Michael J. Wiener. Authentication and authenticated key exchanges. Designs, Codes and Cryptography 2(2), pp. 107–125, 1992. <a href="https://doi.org/10.1007/bf00124891" target="_blank" rel="noopener noreferrer">doi:10.1007/bf00124891</a>. Treats authentication and authenticated key exchange: the problem behind the two Diffie-Hellman presets, where the search finds a man in the middle in the naive exchange and none within its bound once each share is signed.</li>
+      <li><strong>Bounded-process protocol analysis.</strong> Jonathan K. Millen, Vitaly Shmatikov. Constraint solving for bounded-process cryptographic protocol analysis. Proceedings of the 8th ACM Conference on Computer and Communications Security (CCS 2001), pp. 166–175, 2001. <a href="https://doi.org/10.1145/501983.502007" target="_blank" rel="noopener noreferrer">doi:10.1145/501983.502007</a>. Solves the reachability problem for cryptographic protocols with a bounded number of processes and non-atomic keys by a simple constraint satisfaction procedure: another route to the question this checker answers by searching states up to a cap.</li>
+      <li><strong>Cryptographically sound proof of the repair.</strong> Michael Backes, Birgit Pfitzmann. A cryptographically sound security proof of the Needham-Schroeder-Lowe public-key protocol. FST TCS 2003: Foundations of Software Technology and Theoretical Computer Science, Lecture Notes in Computer Science, pp. 1–12, 2003. <a href="https://doi.org/10.1007/978-3-540-24597-1_1" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-540-24597-1_1</a>. Gives a cryptographically sound security proof of the Needham-Schroeder-Lowe protocol, the repaired protocol of Exhibit 5: a proof, where this lab offers a bounded search that assumes perfect cryptography.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
 
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-diffie-hellman-mitm/">DH MITM</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-kerberos/">Kerberos v5</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ake-ladder/">AKE Ladder</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-padding-oracle/">Padding Oracle</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-timing-oracle/">Timing Oracle</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+
 <footer class="scripture-footer">
-      <p>
-        Related demos:
-        <a href="https://systemslibrarian.github.io/crypto-lab-diffie-hellman-mitm/">crypto-lab-diffie-hellman-mitm</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-kerberos/">crypto-lab-kerberos</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-padding-oracle/">crypto-lab-padding-oracle</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-timing-oracle/">crypto-lab-timing-oracle</a>
-      </p>
       <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
     </footer>
     <script type="module" src="/src/main.ts"></script>
