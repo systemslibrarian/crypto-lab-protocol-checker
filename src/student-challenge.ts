@@ -1,3 +1,4 @@
+import { addNativeKitNotice } from './native-kit-notice';
 /**
  * student-challenge.ts — the words and settings of the Challenge panel.
  *
@@ -167,6 +168,7 @@ export function mountProtocolCheckerChallenge(panel: HTMLElement): StudentWorksp
     pythonKit: { href: 'protocol-checker-python-kit.zip', label: 'Download the Python kit' },
     exportFilename: 'protocol-checker-challenge.json',
     onMount: (mounted) => {
+      addNativeKitNotice(mounted);
       // The shared quick reference says that build_input() returns bytes. In this lab it returns a list of texts.
       for (const item of mounted.querySelectorAll('#student-python-reference li')) {
         const text = item.textContent ?? '';
