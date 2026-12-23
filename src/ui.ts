@@ -134,7 +134,7 @@ export function mountApp(root: HTMLElement): void {
   root.innerHTML = '';
   const shell = el('div', { class: 'page-shell' });
 
-  shell.append(hero(), challengeCallout());
+  shell.append(hero(), challengeCallout(), exhibitStrip());
 
   // WCAG 1.3.1 — the page's primary content needs a main landmark so assistive
   // tech can reach it directly instead of walking the hero first.
@@ -148,6 +148,7 @@ export function mountApp(root: HTMLElement): void {
 
   root.append(shell);
   render();
+  wireExhibitStrip(shell);
 }
 
 function hero(): HTMLElement {
@@ -176,8 +177,58 @@ function challengeCallout(): HTMLElement {
   ]);
 }
 
+// ---- exhibit strip ----------------------------------------------------------
+
+/** Every part of the page in order, Challenge last, named by the part's own heading. */
+const STRIP: { id: string; title: string }[] = [
+  { id: 'model-assumptions', title: 'This checker assumes perfect cryptography' },
+  { id: 'what-is-this', title: 'The attacker owns the network' },
+  { id: 'lab', title: 'Run the search' },
+  { id: 'protocol-library', title: 'Each protocol, its goal, its verdict' },
+  { id: 'checker-scope', title: 'Scope of the checker' },
+  { id: 'challenge', title: 'Challenge' },
+];
+
+/** The jump menu every Crypto Lab page shares. The number is aria-hidden, so each link is named by its title alone. */
+function exhibitStrip(): HTMLElement {
+  const list = el('ol', { role: 'list' });
+  STRIP.forEach((part, i) => {
+    list.append(
+      el('li', {}, [
+        el('a', { class: 'exhibit-strip-item', href: `#${part.id}` }, [
+          el('span', { class: 'exhibit-strip-num', 'aria-hidden': 'true' }, [String(i + 1).padStart(2, '0')]),
+          ` ${part.title}`,
+        ]),
+      ]),
+    );
+  });
+  return el('nav', { class: 'exhibit-strip', 'aria-label': 'Exhibits' }, [list]);
+}
+
+/** Mark the link of the part being read: the last part whose top has reached the line just under the sticky top bar. */
+function wireExhibitStrip(shell: HTMLElement): void {
+  const links = [...shell.querySelectorAll<HTMLAnchorElement>('.exhibit-strip a.exhibit-strip-item')];
+  const markCurrent = (): void => {
+    let current = -1;
+    links.forEach((link, i) => {
+      const target = document.getElementById(link.hash.slice(1));
+      if (target && target.getBoundingClientRect().top <= 100) current = i;
+    });
+    links.forEach((link, i) => {
+      if (i === current) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  markCurrent();
+  window.addEventListener('scroll', markCurrent, { passive: true });
+}
+
 function honestyPanel(): HTMLElement {
-  const panel = el('aside', { class: 'honesty', 'aria-label': 'Model assumptions and blind spot' });
+  const panel = el('aside', {
+    class: 'honesty',
+    id: 'model-assumptions',
+    'aria-label': 'Model assumptions and blind spot',
+  });
   panel.append(
     el('h2', {}, ['This checker assumes perfect cryptography']),
     el('p', {}, [
@@ -198,7 +249,7 @@ function honestyPanel(): HTMLElement {
 }
 
 function introCard(): HTMLElement {
-  const card = el('section', { class: 'card' });
+  const card = el('section', { class: 'card', id: 'what-is-this' });
   card.append(
     el('p', { class: 'kicker' }, ['What is this']),
     el('h2', {}, ['The attacker owns the network']),
@@ -871,7 +922,7 @@ function linkOnlyBody(entry: LibEntry): HTMLElement {
 }
 
 function libraryCard(): HTMLElement {
-  const card = el('section', { class: 'card' });
+  const card = el('section', { class: 'card', id: 'protocol-library' });
   card.append(
     el('p', { class: 'kicker' }, ['Protocol library']),
     el('h2', {}, ['Each protocol, its goal, its verdict']),

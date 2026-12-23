@@ -155,7 +155,10 @@
     else dedupeBanner();
   })();
 </script>
+    <div class="page-column">
     <div id="app"></div>
+    <!-- The Challenge is the last exhibit. It stays a sibling after #app (and so after <main>), so that
+         "main section, #challenge" ends on it and not on the sections inside the panel. -->
     <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
     <!-- BEGIN GENERATED FURTHER READING -->
 
@@ -194,6 +197,7 @@
 <footer class="scripture-footer">
       <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
     </footer>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
