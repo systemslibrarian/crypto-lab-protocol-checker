@@ -677,7 +677,7 @@ function repairPanel(entry: LibEntry): HTMLElement | null {
         'And it cannot build the needed message itself: ',
         el('code', { class: 'mono' }, [d.goalText]),
         ' is not in its knowledge (it is sealed where only an honest party can open it). ',
-        el('span', { class: 'repair-conclusion' }, ['No path to the goal — verified by the search exhausting the space.']),
+        el('span', { class: 'repair-conclusion' }, ['The search exhausted this finite model without a witness for the selected secrecy goal.']),
       ]),
     );
   }
