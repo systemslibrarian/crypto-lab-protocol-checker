@@ -21,7 +21,7 @@
     "catalogId": null,
     "checkedUtc": "2026-12-23",
     "label": "Lowe’s attack on Needham-Schroeder",
-    "note": "Gives an attack on the Needham-Schroeder public-key authentication protocol: the relay that Exhibit 3 rediscovers by search and that the Challenge’s first exercise asks you to write."
+    "note": "Gives an attack on the Needham-Schroeder public-key authentication protocol: the relay that the checker’s search rediscovers on the Needham-Schroeder preset and that the Challenge’s first exercise asks you to write."
   },
   {
     "doi": "10.1007/3-540-61042-1_43",
@@ -29,7 +29,7 @@
     "catalogId": "CL18611",
     "checkedUtc": "2026-12-23",
     "label": "Lowe’s attack and fix, with FDR",
-    "note": "Breaks the Needham-Schroeder public-key protocol and fixes it, using FDR: read it with Exhibit 5, where the lab’s own search checks the repaired protocol, and with the Challenge’s second exercise."
+    "note": "Breaks the Needham-Schroeder public-key protocol and fixes it, using FDR: read it with the checker’s repair option, which reruns the lab’s own search on the repaired protocol, and with the Challenge’s second exercise."
   },
   {
     "doi": "10.1109/risp.1994.296587",
@@ -61,6 +61,6 @@
     "catalogId": "EP2003-0121",
     "checkedUtc": "2026-12-23",
     "label": "Cryptographically sound proof of the repair",
-    "note": "Gives a cryptographically sound security proof of the Needham-Schroeder-Lowe protocol, the repaired protocol of Exhibit 5: a proof, where this lab offers a bounded search that assumes perfect cryptography."
+    "note": "Gives a cryptographically sound security proof of the Needham-Schroeder-Lowe protocol, the repaired protocol that the checker’s search explores: a proof, where this lab offers a bounded search that assumes perfect cryptography."
   }
 ]
