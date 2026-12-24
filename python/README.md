@@ -63,6 +63,10 @@ as a win.
 Add `--trials 20` to play more games. The first search of a repair can take a second; the next games
 reuse its result, because new names change nothing for the search.
 
+As on the page, your program runs in its own Python process and gets only the methods of the oracle.
+The secret values stay in the other process. Your program may use 4 seconds for each game. An error, a
+broken rule or more time than that ends the whole run, and the stopped game is not a win and not a loss.
+
 The search tries every order of the messages and, at each step, every message that the attacker can
 deliver under the rules above. The frontier is the list of states that the search still has to look
 at. A search that finds no attack covers this model with one run of each role, up to its cap. It is
@@ -74,6 +78,7 @@ not a proof that the protocol is secure for any number of runs.
 - `solutions/`: one worked answer for each exercise. Try it yourself first.
 - `oracle.py`: the protocol, the attacker's rules, the search and the rules of the game.
 - `run_game.py`: plays the games and counts the wins.
+- `labkit/separate_process.py`: runs your program in its own process.
 - `labkit/`: small helper functions. You do not need to read them.
 - `tests/` and `fixtures/`: checks for the kit itself. Run them with
   `python3 -m unittest discover -s tests`.

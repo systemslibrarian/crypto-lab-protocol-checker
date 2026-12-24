@@ -109,7 +109,7 @@ See [the symbolic engine](src/symbolic/) for the state transition system, the te
   2. **Needham-Schroeder-Lowe → configured secrecy frontier exhausted without a witness.**
   3. **Naive Diffie-Hellman → MITM found** (the attacker learns the secret sent under the "shared" key).
   4. **Signed Diffie-Hellman → configured secrecy frontier exhausted without a witness.** The model's signature check rejects a substituted share.
-- **Challenge checks:** 11 Python kit tests (`npm run test:python`, part of `npm test`), 15 browser tests in `e2e/challenge.spec.ts` (part of `npm run test:a11y`), and 60 deliberate mistakes in `scripts/challenge-mutations.mjs` that the unit tests must catch (`npm run test:challenge-mutations`).
+- **Challenge checks:** 18 Python kit tests (`npm run test:python`, part of `npm test`), 15 browser tests in `e2e/challenge.spec.ts` (part of `npm run test:a11y`), and 60 deliberate mistakes in `scripts/challenge-mutations.mjs` that the unit tests must catch (`npm run test:challenge-mutations`).
 - **Accessibility gate:** `@axe-core/playwright` scans the production build for zero WCAG 2.1 A/AA violations in **both** themes, driving the full demo (attack, fix, DH, Kerberos link) so every dynamic region is scanned. The GitHub Pages deploy is blocked on any violation.
 
 ## Performance
