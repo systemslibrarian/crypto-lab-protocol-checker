@@ -507,7 +507,7 @@ function verdictPanel(proto: Protocol, r: SearchResult | null): HTMLElement {
       const hasDerived = entry.fixed && state.fixOn && !!explainRepair(protocolById(entry.base), protocolById(entry.fixed));
       const reason = hasDerived ? 'The repair illustration explains the selected check below. ' : proto.secureReason ? `${proto.secureReason} ` : '';
       note = `${reason}The frontier emptied after ${r.statesExplored.toLocaleString()} states without a witness. This result applies to the configured finite model.`;
-      text = 'No attack in bound';
+      text = 'No secrecy witness in this finite model';
     }
   }
   const verdict = el('div', { class: cls });
@@ -964,7 +964,7 @@ function buildLibraryChips(grid: HTMLElement): void {
       const outcome = searchOutcome(r);
       const style = outcome === 'witness' ? 'attack' : outcome === 'exhausted' ? 'secure' : '';
       const label = outcome === 'witness' ? '✗ attack found'
-        : outcome === 'exhausted' ? '✓ no attack in bound' : 'Inconclusive — state cap reached';
+        : outcome === 'exhausted' ? '✓ No secrecy witness in this finite model' : 'Inconclusive — state cap reached';
       const chip = el('span', { class: `verdict-chip ${style}` }, [label]);
       card.append(chip);
     }

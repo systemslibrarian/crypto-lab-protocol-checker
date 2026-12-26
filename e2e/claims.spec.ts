@@ -232,7 +232,7 @@ test('the attack verdict is the verdict the attacker-knowledge panel implies', a
   // verdict to be that verdict, not merely some alarming-looking string.
   const attackReached = goalFacts.length > 0;
   expect(attackReached).toBe(true);
-  await expect(verdictBox(page)).toHaveText(new RegExp(attackReached ? 'ATTACK FOUND' : 'No attack in bound'));
+  await expect(verdictBox(page)).toHaveText(new RegExp(attackReached ? 'ATTACK FOUND' : 'No secrecy witness in this finite model'));
   await expect(verdictBox(page)).toHaveClass(new RegExp(attackReached ? 'indicator--alarm' : 'indicator--ok'));
 
   // The goal is listed once and is the only term flagged as the goal, so the
@@ -497,7 +497,7 @@ test("Lowe's fix retracts the verdict, and the re-run derives why the relay fail
 
   await runSearch(page);
   await expect(verdictBox(page)).toHaveClass(/indicator--ok/);
-  await expect(verdictBox(page)).toContainText('No attack in bound');
+  await expect(verdictBox(page)).toContainText('No secrecy witness in this finite model');
   // No attack means no trace, no ladder, and no leaked-goal marker anywhere.
   await expect(page.locator('.trace li')).toHaveCount(0);
   await expect(page.locator('.ladder-card')).toHaveCount(0);
@@ -611,7 +611,7 @@ test('signed Diffie-Hellman: secure, and the obstacle is the signature it cannot
 
   await runSearch(page);
   await expect(verdictBox(page)).toHaveClass(/indicator--ok/);
-  await expect(verdictBox(page)).toContainText('No attack in bound');
+  await expect(verdictBox(page)).toContainText('No secrecy witness in this finite model');
   await expect(page.locator('.trace li')).toHaveCount(0);
   await expect(page.locator('.goal-hit')).toHaveCount(0);
   await expect(cryptoBox(page)).toContainText('Perfect cryptography assumed');
@@ -683,10 +683,10 @@ test('every library chip agrees with the verdict the checker produces live', asy
     const found = (await page.locator('.trace li').count()) > 0;
     // Three independent renderings of the same search must agree: the chip
     // computed at mount, the indicator, and whether a trace came back.
-    expect(chip!.chip).toBe(found ? '✗ attack found' : '✓ no attack in bound');
+    expect(chip!.chip).toBe(found ? '✗ attack found' : '✓ No secrecy witness in this finite model');
     expect(chip!.cls).toContain(found ? 'attack' : 'secure');
     await expect(verdictBox(page)).toHaveClass(new RegExp(found ? 'indicator--alarm' : 'indicator--ok'));
-    await expect(verdictBox(page)).toContainText(found ? 'ATTACK FOUND' : 'No attack in bound');
+    await expect(verdictBox(page)).toContainText(found ? 'ATTACK FOUND' : 'No secrecy witness in this finite model');
     expect((await page.locator('.goal-hit').count()) > 0).toBe(found);
   }
 });
@@ -773,7 +773,7 @@ test('the completed search count stays accurate while its result is revealed', a
   await page.clock.runFor(100);
   await expect(status.locator('.stat-num').first()).toHaveText(count);
   await page.clock.runFor(700);
-  await expect(verdictBox(page)).toContainText('No attack in bound');
+  await expect(verdictBox(page)).toContainText('No secrecy witness in this finite model');
   expect(await liveRegion!.evaluate(node => node.isConnected)).toBe(true);
   await expect(announcement).toContainText('The frontier emptied');
   const measured = await counters(page);

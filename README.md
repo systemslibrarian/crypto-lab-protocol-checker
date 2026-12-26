@@ -23,7 +23,7 @@ In the signed-share preset, signatures cover individual shares. Complete key-exc
 
 The headline result is **Lowe's 1995 attack on Needham-Schroeder Public Key**, rediscovered live: the machine is told the protocol and the goal, never the attack.
 
-The **Challenge** at the end of the page turns this around: you write Lowe's attack yourself in Python, as a list of messages that the lab's attacker rules must accept, and then you add the field to message 2 that makes the lab's own search find no attack within its cap.
+The **Challenge** at the end of the page turns this around: you write Lowe's attack yourself in Python, as a list of messages that the lab's attacker rules must accept, and then you examine the responder identity check in the repaired model. The result distinguishes an exhausted finite secrecy search from one that reaches its state cap with work remaining.
 
 The Needham–Schroeder presets assume that public keys are already known. The three
 messages shown correspond to messages 3, 6, and 7 of the original seven-message
@@ -51,7 +51,7 @@ uses the same restriction, leaving out the four key-distribution messages.
 7. **Visible search work.** Before Run, the scenario shows the configured role-instance count and expansion cap. The status counts states taken from the queue, matching receive candidates before deduplication, and the maximum depth of generated paths, measured in send and receive steps.
 8. **The protocol library.** Needham-Schroeder PK (attack), Needham-Schroeder-Lowe (configured secrecy search exhausted without a witness), Naive Diffie-Hellman (MITM found), Signed Diffie-Hellman (secrecy goal in the bounded model), and a toy Kerberos entry that links to the sibling **crypto-lab-kerberos** lab rather than rebuilding it.
 9. **The honesty panel.** The checker assumes perfect cryptography. An exhausted frontier supports a result for the chosen secrecy goal and finite session model. A nonempty frontier at the state cap leaves that goal inconclusive. It links the side-channel and implementation labs whose attacks it structurally cannot see.
-10. **The Challenge.** Two Python exercises on the Needham-Schroeder preset: write the attacker's deliveries for Lowe's relay, then repair message 2 and let the search confirm that no attack remains within the cap. See **Challenge** below.
+10. **The Challenge.** Two Python exercises on the Needham-Schroeder preset: write the attacker's deliveries for Lowe's relay, then inspect the repaired model and distinguish frontier exhaustion from a search that reaches its cap. See **Challenge** below.
 
 ## Challenge: Lowe's relay and Lowe's repair, in Python
 
@@ -67,7 +67,7 @@ The panel at the end of the page runs your Python program in the browser against
 
 - To build intuition for **why symbolic analysis matters**: it searches the attack space you did not think of.
 - To see the **precise distinction** between a protocol-logic flaw and a broken cipher — the cipher never breaks here.
-- **Do NOT** use it to conclude a real protocol is secure. "No attack in bound" is not a proof, and the perfect-crypto abstraction hides entire attack classes (timing, padding, key recovery, implementation bugs). For those, see the linked labs.
+- **Do NOT** use it to conclude a real protocol is secure. An exhausted search supports the selected secrecy goal in the configured finite model. The perfect-crypto abstraction leaves out entire attack classes (timing, padding, key recovery, implementation bugs). For those, see the linked labs.
 
 ## Live Demo
 
