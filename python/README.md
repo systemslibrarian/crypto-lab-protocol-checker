@@ -63,9 +63,13 @@ as a win.
 Add `--trials 20` to play more games. The first search of a repair can take a second; the next games
 reuse its result, because new names change nothing for the search.
 
-As on the page, your program runs in its own Python process and gets only the methods of the oracle.
-The secret values stay in the other process. Your program may use 4 seconds for each game. An error, a
-broken rule or more time than that ends the whole run, and the stopped game is not a win and not a loss.
+Your program runs in a separate Python process. The runner keeps the game state and exposes the
+oracle methods through the classroom interface. The file you select still runs with your local
+account’s permissions, including its access to files and the network. Run only your own or
+trusted Python files.
+
+Your program may use 4 seconds for each game. An error, a broken rule or more time than that ends
+the whole run. Stopped games are excluded from the win and loss counts.
 
 The search tries every order of the messages and, at each step, every message that the attacker can
 deliver under the rules above. The frontier is the list of states that the search still has to look
